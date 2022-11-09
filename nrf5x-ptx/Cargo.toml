@@ -1,0 +1,27 @@
+[package]
+name = "nrf5x-ptx"
+version = "0.0.1"
+edition = "2018"
+authors = [ "Thales Fragoso <thales.fragosoz@gmail.com>"]
+
+[dependencies]
+cortex-m = "0.6.2"
+cortex-m-rtfm = "0.5.1"
+esb = "0.1.0"
+rtt-target = {version = "0.2.0", features = ["cortex-m"] }
+
+
+nrf52840-hal = { version = "0.10", features = ["rt"] }
+panic-halt = "0.2.0"
+
+# Disable documentation to avoid spurious rustdoc warnings
+[[bin]]
+name = "nrf5x-ptx"
+doc = false
+test = false
+
+[features]
+default = ["esb/52840"]
+fast-ru = ["esb/fast-ru"]
+
+
