@@ -2,11 +2,8 @@
 #![no_main]
 
 use {
-    nrf52840_hal as hal;
-    panic_halt as _;
     core::{
         default::Default,
-       
         panic::PanicInfo,
         sync::atomic::{compiler_fence, AtomicBool, Ordering},
     },
@@ -14,11 +11,9 @@ use {
         consts::*, irq::StatePTX, Addresses, BBBuffer, ConfigBuilder, ConstBBBuffer, Error, EsbApp,
         EsbBuffer, EsbHeader, EsbIrq, IrqTimer,
     },
-    hal::{
-        
-        pac::{TIMER0, TIMER1},
-    },
-    rtt_target::{rprintln, rprint, rtt_init_print},
+    hal::pac::{TIMER0, TIMER1},
+    nrf52840_hal as hal, panic_halt as _,
+    rtt_target::{rprint, rprintln, rtt_init_print},
 };
 
 const MAX_PAYLOAD_SIZE: u8 = 64;
@@ -33,7 +28,7 @@ const APP: () = {
         esb_app: EsbApp<U1024, U1024>,
         esb_irq: EsbIrq<U1024, U1024, TIMER0, StatePTX>,
         esb_timer: IrqTimer<TIMER0>,
-        
+
         delay: TIMER1,
     }
 
@@ -78,7 +73,7 @@ const APP: () = {
             esb_app,
             esb_irq: esb_irq.into_ptx(),
             esb_timer,
-         //   serial,
+            //   serial,
             delay: timer,
         }
     }
@@ -105,15 +100,19 @@ const APP: () = {
 
             // Did we receive any packet ?
             if let Some(response) = ctx.resources.esb_app.read_packet() {
-                ct_rx += 1;   
+                ct_rx += 1;
 
                 let text = core::str::from_utf8(&response[..]).unwrap();
                 let rssi = response.get_header().rssi();
-                rprintln!("Payload: {} | Sending Hello | tx: {}, rx: {}, err: {}", text, ct_tx, ct_rx, ct_err);
+                rprintln!(
+                    "Payload: {} | Sending Hello | tx: {}, rx: {}, err: {}",
+                    text,
+                    ct_tx,
+                    ct_rx,
+                    ct_err
+                );
                 response.release();
             }
-
-          
 
             ct_tx += 1;
             let mut packet = ctx.resources.esb_app.grant_packet(esb_header).unwrap();
@@ -124,7 +123,7 @@ const APP: () = {
 
             while !DELAY_FLAG.load(Ordering::Acquire) {
                 if ATTEMPTS_FLAG.load(Ordering::Acquire) {
-                    rprintln!( "--- Ack not received {}", ct_err);
+                    rprintln!("--- Ack not received {}", ct_err);
                     ATTEMPTS_FLAG.store(false, Ordering::Release);
                     ct_err += 1;
                 }
@@ -140,7 +139,9 @@ const APP: () = {
                 ATTEMPTS_FLAG.store(true, Ordering::Release);
             }
             Err(e) => panic!("Found error {:?}", e),
-            Ok(state) => { rprintln!("{:?}", state) },
+            Ok(state) => {
+                rprintln!("{:?}", state)
+            }
         }
     }
 
@@ -155,4 +156,3 @@ const APP: () = {
         DELAY_FLAG.store(true, Ordering::Release);
     }
 };
-
