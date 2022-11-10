@@ -4,8 +4,8 @@
 use {
     core::{
         default::Default,
-        panic::PanicInfo,
-        sync::atomic::{compiler_fence, AtomicBool, Ordering},
+       
+        sync::atomic::{AtomicBool, Ordering},
     },
     esb::{
         consts::*, irq::StatePTX, Addresses, BBBuffer, ConfigBuilder, ConstBBBuffer, Error, EsbApp,
@@ -13,7 +13,7 @@ use {
     },
     hal::pac::{TIMER0, TIMER1},
     nrf52840_hal as hal, panic_halt as _,
-    rtt_target::{rprint, rprintln, rtt_init_print},
+    rtt_target::{ rprintln, rtt_init_print},
 };
 
 const MAX_PAYLOAD_SIZE: u8 = 64;
@@ -22,9 +22,15 @@ const MSG: &'static str = "Hello from PTX";
 static DELAY_FLAG: AtomicBool = AtomicBool::new(false);
 static ATTEMPTS_FLAG: AtomicBool = AtomicBool::new(false);
 
-#[rtfm::app(device = crate::hal::pac, peripherals = true)]
-const APP: () = {
-    struct Resources {
+#[rtic::app(device = nrf52840_hal::pac)]
+mod app {
+    use super::*;
+
+    #[shared]
+    struct Shared {}
+
+    #[local]
+    struct Local {
         esb_app: EsbApp<U1024, U1024>,
         esb_irq: EsbIrq<U1024, U1024, TIMER0, StatePTX>,
         esb_timer: IrqTimer<TIMER0>,
@@ -33,11 +39,11 @@ const APP: () = {
     }
 
     #[init]
-    fn init(ctx: init::Context) -> init::LateResources {
-        let _clocks = hal::clocks::Clocks::new(ctx.device.CLOCK).enable_ext_hfosc();
-        rtt_init_print!();
+    fn init(mut cx: init::Context) -> (Shared, Local, init::Monotonics) {
+        let _clocks = hal::clocks::Clocks::new(cx.device.CLOCK).enable_ext_hfosc();
 
-        rprintln!("-- init --");
+        rtt_init_print!();
+        rprintln!("init");
 
         static BUFFER: EsbBuffer<U1024, U1024> = EsbBuffer {
             app_to_radio_buf: BBBuffer(ConstBBBuffer::new()),
@@ -51,11 +57,11 @@ const APP: () = {
             .check()
             .unwrap();
         let (esb_app, esb_irq, esb_timer) = BUFFER
-            .try_split(ctx.device.TIMER0, ctx.device.RADIO, addresses, config)
+            .try_split(cx.device.TIMER0, cx.device.RADIO, addresses, config)
             .unwrap();
 
         // setup timer for delay
-        let timer = ctx.device.TIMER1;
+        let timer = cx.device.TIMER1;
         timer.bitmode.write(|w| w.bitmode()._32bit());
 
         // 16 Mhz / 2**9 = 31250 Hz
@@ -69,17 +75,21 @@ const APP: () = {
         timer.tasks_clear.write(|w| unsafe { w.bits(1) });
         timer.tasks_start.write(|w| unsafe { w.bits(1) });
 
-        init::LateResources {
-            esb_app,
-            esb_irq: esb_irq.into_ptx(),
-            esb_timer,
-            //   serial,
-            delay: timer,
-        }
+        (
+            Shared {},
+            Local {
+                esb_app,
+                esb_irq: esb_irq.into_ptx(),
+                esb_timer,
+                //   serial,
+                delay: timer,
+            },
+            init::Monotonics(),
+        )
     }
 
-    #[idle(resources = [ esb_app])]
-    fn idle(ctx: idle::Context) -> ! {
+    #[idle(local = [esb_app])]
+    fn idle(cx: idle::Context) -> ! {
         let mut pid = 0;
         let mut ct_tx: usize = 0;
         let mut ct_rx: usize = 0;
@@ -99,7 +109,7 @@ const APP: () = {
             }
 
             // Did we receive any packet ?
-            if let Some(response) = ctx.resources.esb_app.read_packet() {
+            if let Some(response) = cx.local.esb_app.read_packet() {
                 ct_rx += 1;
 
                 let text = core::str::from_utf8(&response[..]).unwrap();
@@ -115,11 +125,11 @@ const APP: () = {
             }
 
             ct_tx += 1;
-            let mut packet = ctx.resources.esb_app.grant_packet(esb_header).unwrap();
+            let mut packet = cx.local.esb_app.grant_packet(esb_header).unwrap();
             let length = MSG.as_bytes().len();
             &packet[..length].copy_from_slice(MSG.as_bytes());
             packet.commit(length);
-            ctx.resources.esb_app.start_tx();
+            cx.local.esb_app.start_tx();
 
             while !DELAY_FLAG.load(Ordering::Acquire) {
                 if ATTEMPTS_FLAG.load(Ordering::Acquire) {
@@ -132,27 +142,28 @@ const APP: () = {
         }
     }
 
-    #[task(binds = RADIO, resources = [esb_irq], priority = 3)]
-    fn radio(ctx: radio::Context) {
-        match ctx.resources.esb_irq.radio_interrupt() {
-            Err(Error::MaximumAttempts) => {
-                ATTEMPTS_FLAG.store(true, Ordering::Release);
-            }
-            Err(e) => panic!("Found error {:?}", e),
-            Ok(state) => {
-                rprintln!("{:?}", state)
+    #[task(binds = RADIO, local = [esb_irq], priority = 3)]
+        fn radio(cx: radio::Context) {
+            match cx.local.esb_irq.radio_interrupt() {
+                Err(Error::MaximumAttempts) => {
+                    ATTEMPTS_FLAG.store(true, Ordering::Release);
+                }
+                Err(e) => panic!("Found error {:?}", e),
+                Ok(state) => {
+                    rprintln!("{:?}", state)
+                }
             }
         }
-    }
+    
+        #[task(binds = TIMER0, local = [esb_timer], priority = 3)]
+        fn timer0(cx: timer0::Context) {
+            cx.local.esb_timer.timer_interrupt();
+        }
+    
+        #[task(binds = TIMER1, local = [delay], priority = 1)]
+        fn timer1(cx: timer1::Context) {
+            cx.local.delay.events_compare[0].reset();
+            DELAY_FLAG.store(true, Ordering::Release);
+        }
+}
 
-    #[task(binds = TIMER0, resources = [esb_timer], priority = 3)]
-    fn timer0(ctx: timer0::Context) {
-        ctx.resources.esb_timer.timer_interrupt();
-    }
-
-    #[task(binds = TIMER1, resources = [delay], priority = 1)]
-    fn timer1(ctx: timer1::Context) {
-        ctx.resources.delay.events_compare[0].reset();
-        DELAY_FLAG.store(true, Ordering::Release);
-    }
-};
