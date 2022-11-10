@@ -3,7 +3,7 @@
 usb_vid = "1366"
 # USB product ID
 usb_pid = "1051"
-# Serial number
+# Serial number, fill in your own
 serial = "001050230903"
 # The protocol to be used for communicating with the target.
 protocol = "Swd"

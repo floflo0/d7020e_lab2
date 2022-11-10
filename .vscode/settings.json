@@ -1,0 +1,13 @@
+{
+    "cSpell.ignoreWords": [
+        "Monotonics",
+        "bitmode",
+        "intenset",
+        "prescaler",
+        "rprintln",
+        "rssi",
+        "consts",
+        "hfosc",
+        "rtic"
+    ]
+}

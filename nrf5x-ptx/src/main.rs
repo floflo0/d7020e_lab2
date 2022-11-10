@@ -38,7 +38,7 @@ mod app {
     }
 
     #[init]
-    fn init(mut cx: init::Context) -> (Shared, Local, init::Monotonics) {
+    fn init(cx: init::Context) -> (Shared, Local, init::Monotonics) {
         let _clocks = hal::clocks::Clocks::new(cx.device.CLOCK).enable_ext_hfosc();
 
         rtt_init_print!();
@@ -114,11 +114,12 @@ mod app {
                 let text = core::str::from_utf8(&response[..]).unwrap();
                 let rssi = response.get_header().rssi();
                 rprintln!(
-                    "Payload: {} | Sending Hello | tx: {}, rx: {}, err: {}",
+                    "Payload: {} | Sending Hello | tx: {}, rx: {}, err: {}, rssi: {}",
                     text,
                     ct_tx,
                     ct_rx,
-                    ct_err
+                    ct_err,
+                    rssi,
                 );
                 response.release();
             }
@@ -126,7 +127,7 @@ mod app {
             ct_tx += 1;
             let mut packet = cx.local.esb_app.grant_packet(esb_header).unwrap();
             let length = MSG.as_bytes().len();
-            &packet[..length].copy_from_slice(MSG.as_bytes());
+            let _ = &packet[..length].copy_from_slice(MSG.as_bytes());
             packet.commit(length);
             cx.local.esb_app.start_tx();
 
