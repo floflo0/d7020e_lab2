@@ -4,7 +4,6 @@
 use {
     core::{
         default::Default,
-       
         sync::atomic::{AtomicBool, Ordering},
     },
     esb::{
@@ -13,7 +12,7 @@ use {
     },
     hal::pac::{TIMER0, TIMER1},
     nrf52840_hal as hal, panic_halt as _,
-    rtt_target::{ rprintln, rtt_init_print},
+    rtt_target::{rprintln, rtt_init_print},
 };
 
 const MAX_PAYLOAD_SIZE: u8 = 64;
@@ -143,27 +142,26 @@ mod app {
     }
 
     #[task(binds = RADIO, local = [esb_irq], priority = 3)]
-        fn radio(cx: radio::Context) {
-            match cx.local.esb_irq.radio_interrupt() {
-                Err(Error::MaximumAttempts) => {
-                    ATTEMPTS_FLAG.store(true, Ordering::Release);
-                }
-                Err(e) => panic!("Found error {:?}", e),
-                Ok(state) => {
-                    rprintln!("{:?}", state)
-                }
+    fn radio(cx: radio::Context) {
+        match cx.local.esb_irq.radio_interrupt() {
+            Err(Error::MaximumAttempts) => {
+                ATTEMPTS_FLAG.store(true, Ordering::Release);
+            }
+            Err(e) => panic!("Found error {:?}", e),
+            Ok(state) => {
+                rprintln!("{:?}", state)
             }
         }
-    
-        #[task(binds = TIMER0, local = [esb_timer], priority = 3)]
-        fn timer0(cx: timer0::Context) {
-            cx.local.esb_timer.timer_interrupt();
-        }
-    
-        #[task(binds = TIMER1, local = [delay], priority = 1)]
-        fn timer1(cx: timer1::Context) {
-            cx.local.delay.events_compare[0].reset();
-            DELAY_FLAG.store(true, Ordering::Release);
-        }
-}
+    }
 
+    #[task(binds = TIMER0, local = [esb_timer], priority = 3)]
+    fn timer0(cx: timer0::Context) {
+        cx.local.esb_timer.timer_interrupt();
+    }
+
+    #[task(binds = TIMER1, local = [delay], priority = 1)]
+    fn timer1(cx: timer1::Context) {
+        cx.local.delay.events_compare[0].reset();
+        DELAY_FLAG.store(true, Ordering::Release);
+    }
+}
