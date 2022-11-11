@@ -98,31 +98,33 @@ Running both applications on different dev-kits should allow you to see data bei
 
 ## A) Verify that data is transmitted in both directions.
   
-  - A1) Do this exercise with a fellow student, one running the transmitter, one the receiver. If you choose to connect both dev-kits to the same computer, you need to setup the `Embed.toml` as described above in order to avoid conflicts when accessing the probes.
+- A1) Do this exercise with a fellow student, one running the transmitter, one the receiver. If you choose to connect both dev-kits to the same computer, you need to setup the `Embed.toml` as described above in order to avoid conflicts when accessing the probes.
 
-  - A2) Add code to print the received payload on the receiver side.
+- A2) Add code to print the received payload on the receiver side.
 
-    Verify that it works. Commit your changes and push the code.
+  Verify that it works. Commit your changes and push the code.
 
-  - A3) Look at the transmission code. There you find two counters, `ct_tx`, `ct_rx`. Change the code so that the packet number `ct_tx` is transmitted with the payload. 
+- A3) Look at the transmission code. There you find two counters, `ct_tx`, `ct_rx`. Change the code so that the packet number `ct_tx` is transmitted with the payload. 
 
-    Verify that it works (that the receiver prints the package number). Commit your changes and push your code.
+  Verify that it works (that the receiver prints the package number). Commit your changes and push your code.
 
-    Hint: Use structured data, and the [ssmarshal](https://crates.io/crates/ssmarshal) crate.
+  Hint: Use structured data, and the [ssmarshal](https://crates.io/crates/ssmarshal) crate.
 
-    If you choose to use structured data, then you need to decode it on the receiver side as well using `ssmarshal`.
+  If you choose to use structured data, then you need to decode it on the receiver side as well using `ssmarshal`.
 
-  - A4) Now look again at the receiver. Figure out how to parse out the package number, and embed the received number as part of the response.
+- A4) Now look again at the receiver. Figure out how to parse out the package number, and embed the received number as part of the response.
 
-    Verify that 1) the number is parsed correctly, and that 2) the transmitter receives this number.
+  Verify that 1) the number is parsed correctly, and that 2) the transmitter receives this number.
 
-    Optional: Use structured data, and the [ssmarshal](https://crates.io/crates/ssmarshal) crate.
+  Optional: Use structured data, and the [ssmarshal](https://crates.io/crates/ssmarshal) crate.
 
-  - A5) Look at the transmitter again. Figure out a way to decode the package number, and verify that the response had the correct package number. If already using `ssmarshal` this becomes trivial.
+- A5) Look at the transmitter again. Figure out a way to decode the package number, and verify that the response had the correct package number. If already using `ssmarshal` this becomes trivial.
 
-    Verify that it works, that you don't have any packet loss.
+  Verify that it works, that you don't have any packet loss.
 
-    Optional: if package numbers mismatch (or an error occurs), implement a resend mechanism in the transmitter.
+- A6) Optional: if package numbers mismatch (or an error occurs), implement a resend mechanism in the transmitter.
+
+Commit and push all your changes.
 
 ---
 
@@ -132,13 +134,13 @@ In this part you will profile the power consumption both for the receiver and tr
 
 First read the documentation for the Power Profiler Kit 2 (PPK2) and how to setup the power profiling for the nRF52840 DK.
 
- - Install the Power Profiler app (see PPK 2 `Installing the Power Profiler app`).
+- Install the Power Profiler app (see PPK 2 `Installing the Power Profiler app`).
 
- - Prepare the nRF52840 DK. You need to cut SB40 (use a sharp tool and steady hand).
+- Prepare the nRF52840 DK. You need to cut SB40 (use a sharp tool and steady hand).
 
- - Connect PPK2 and nRF528140 DK according to the PPK2 quick start guide. Make sure you have all wires correct else you might damage the equipment.
+- Connect PPK2 and nRF528140 DK according to the PPK2 quick start guide. Make sure you have all wires correct else you might damage the equipment.
 
- - B1) Start by profiling the transmitter. Make sure the application is running both transmitting and receiving data (for this both the transmitter and receiver must be up and running). Experiment wit different settings until you see a clear periodic pattern. Make a screenshot (named `b1_ptx.png`) and log (named `b1_ptx.log`) and store them in the `data` folder. Add these to your repo.
+- B1) Start by profiling the transmitter. Make sure the application is running both transmitting and receiving data (for this both the transmitter and receiver must be up and running). Experiment wit different settings until you see a clear periodic pattern. Make a screenshot (named `b1_ptx.png`) and log (named `b1_ptx.log`) and store them in the `data` folder. Add these to your repo.
 
   What is the measured average power consumption.
 
@@ -152,7 +154,7 @@ First read the documentation for the Power Profiler Kit 2 (PPK2) and how to setu
 
   [Your answer here]
 
-  - B2) Now repeat the procedure for the receiver. Name corresponding files `b2_prx.png` and `b2_prx.log`, place them in the `data` folder and add these to your repo.
+- B2) Now repeat the procedure for the receiver. Name corresponding files `b2_prx.png` and `b2_prx.log`, place them in the `data` folder and add these to your repo.
 
   What is the measured average power consumption.
 
@@ -162,7 +164,7 @@ First read the documentation for the Power Profiler Kit 2 (PPK2) and how to setu
 
   [Your answer here]
 
-  hat is the interval between power peaks (if any).
+  What is the interval between power peaks (if any).
 
   [Your answer here]
 
@@ -182,15 +184,15 @@ Both the transmitter and receiver are implemented using a traditional Arduino st
 
   RTIC provides timed messages with payload. Restructure the transmitter as a software task `transmit` being triggered either by the `radio` task (after processing), or by itself after a set delay (corresponding to the interval between peaks from B1). 
   
-  Hint1: You need to declare which interrupt RTIC should use to dispatch the software task (e.g. add dispatchers = [TIMER1] to the `app` attribute).
+  - Hint1: You need to declare which interrupt RTIC should use to dispatch the software task (e.g. add dispatchers = [TIMER1] to the `app` attribute).
 
-  Hint2: Assign `transmit` a priority higher than 0 (`idle`) but lower than `radio/timer0` which are assigned priority 3, so 1 or 2 will both do.
+  - Hint2: Assign `transmit` a priority higher than 0 (`idle`) but lower than `radio/timer0` which are assigned priority 3, so 1 or 2 will both do.
 
-  Hint3: look at RTIC `Monotonic` timers (you can either use the SysTick Monotonic implementation, the Dwt Monotonic implementation, or a even native timer Monotonic implementation.
+  - Hint3: look at RTIC `Monotonic` timers (you can either use the SysTick Monotonic implementation, the Dwt Monotonic implementation, or a even native timer Monotonic implementation.
 
-  Hint4: Schedule the software task `transmit` once from the `init` in order to kick off the chain of transmissions.
+  - Hint4: Schedule the software task `transmit` once from the `init` in order to kick off the chain of transmissions.
 
-  Hint5: Since you have moved the transmission code from `idle` to the `transmit` task the loop will be just be an empty infinite loop.  
+  - Hint5: Since you have moved the transmission code from `idle` to the `transmit` task the loop will be just be an empty infinite loop.  
 
   Verify that your systems still works (that you send/receive data correctly).
   
@@ -230,7 +232,7 @@ Both the transmitter and receiver are implemented using a traditional Arduino st
 
   Commit your code changes and push everything to your git repo.
 
-  C2) Now look at the receiver. This is bit simpler in design than the transceiver, but still there are things to be gained here. Follow the same scheme as in C1, break ut the package reception in `idle` into a `receive` software task, with dispatcher set to `TIMER1` and a priority larger than 0 and smaller than 3.
+- C2) Now look at the receiver. This is bit simpler in design than the transceiver, but still there are things to be gained here. Follow the same scheme as in C1, break ut the package reception in `idle` into a `receive` software task, with dispatcher set to `TIMER1` and a priority larger than 0 and smaller than 3.
 
   Now repeat the measurement from B1, name the files `c1_prx_wfi.png`/`c1_prx_wfi.log` respectively. Save all results in the `data` folder. 
 
@@ -258,9 +260,9 @@ Both the transmitter and receiver are implemented using a traditional Arduino st
 
 ## D) Further power savings (Optional)
 
-  Look into the nRF52840 documentation for additional power saving features. See if you can further reduce the power consumption.
+Look into the nRF52840 documentation for additional power saving features. See if you can further reduce the power consumption.
 
-  Implement and document additional power save features.
+- D1) Implement and document additional power save features.
 
   What power reduction (ratio, after/before did you obtain for the transmitter.
 
