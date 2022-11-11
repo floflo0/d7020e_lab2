@@ -9,6 +9,7 @@
         "prescaler",
         "rprintln",
         "rssi",
-        "rtic"
+        "rtic",
+        "ssmarshal"
     ]
 }
