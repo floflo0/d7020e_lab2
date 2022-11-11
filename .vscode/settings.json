@@ -1,6 +1,7 @@
 {
     "cSpell.ignoreWords": [
         "Monotonics",
+        "NVIC",
         "bitmode",
         "consts",
         "hfosc",
