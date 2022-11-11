@@ -11,7 +11,8 @@ authors = [
 cortex-m = "0.7.6"
 
 # esb = "0.1.0"
-esb = { path = "../../esb" }
+esb = { git = "https://vesuvio-git.neteq.ltu.se/pln/esb/", branch = "master" }
+
 rtt-target = {version = "0.3.1", features = ["cortex-m"] }
 
 nrf52840-hal = { version = "0.16", features = ["rt"] }
