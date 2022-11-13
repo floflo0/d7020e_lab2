@@ -1,16 +1,21 @@
 {
-    "cSpell.ignoreWords": [
-        "Monotonics",
-        "NVIC",
-        "bitmode",
-        "consts",
-        "hfosc",
-        "intenset",
-        "lsusb",
-        "prescaler",
-        "rprintln",
-        "rssi",
-        "rtic",
-        "ssmarshal"
-    ]
+  "cSpell.ignoreWords": [
+    "Monotonics",
+    "NVIC",
+    "Systick",
+    "UARTE",
+    "VOUT",
+    "bitmode",
+    "consts",
+    "gpio",
+    "hfosc",
+    "intenset",
+    "lsusb",
+    "prescaler",
+    "pullup",
+    "rprintln",
+    "rssi",
+    "rtic",
+    "ssmarshal"
+  ]
 }

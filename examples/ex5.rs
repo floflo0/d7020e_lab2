@@ -1,6 +1,9 @@
 // ex5.rs
 //
 // cargo embed --examples ex5
+//
+// (Not so much) low power, as depending on the core being clocked.
+// TODO: Won't start after power on reset (likely assumes debugger).
 
 #![no_main]
 #![no_std]
@@ -42,18 +45,14 @@ mod app {
         rtt_init_print!();
         rprintln!("init");
 
-        let systick = cx.core.SYST;
-
-        let port0 = hal::gpio::p0::Parts::new(cx.device.P0);
-        let mut led1 = port0.p0_13.into_push_pull_output(Level::Low);
-        let reset = port0.p0_18.into_pullup_input();
-
         // Initialize the monotonic (core at 64 MHz)
-        let mut mono = Systick::new(systick, 64_000_000);
+        let mut mono = Systick::new(cx.core.SYST, 64_000_000);
+        let port0 = hal::gpio::p0::Parts::new(cx.device.P0);
 
-        let power = cx.device.POWER;
-        // power.systemoff.write(|w| w.systemoff().set_bit());
+        // LED
+        let mut led1 = port0.p0_13.into_push_pull_output(Level::Low);
 
+        // Initiate periodic process
         foo::spawn_after(1.secs(), mono.now()).unwrap();
 
         (Shared {}, Local { led1 }, init::Monotonics(mono))
@@ -63,11 +62,15 @@ mod app {
     fn idle(_cx: idle::Context) -> ! {
         rprintln!("idle");
         loop {
+            // Puts the device into sleep.
+            // However Systick requires the core clock of the MCU to be active
+            // Thus we will get about 1.5mA
             asm::wfi();
             rprintln!("wake");
         }
     }
 
+    // Drift free periodic task
     #[task(local = [cnt: u32 = 0, led1 ])]
     fn foo(cx: foo::Context, instant: fugit::TimerInstantU64<TIMER_HZ>) {
         rprintln!("foo #{:?}", cx.local.cnt);

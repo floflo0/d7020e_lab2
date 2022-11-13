@@ -10,6 +10,8 @@ In this lab we will cover wireless communication, power profiling and low-power 
 
 - [Power-Profiler-Kit-2](https://www.nordicsemi.com/Products/Development-hardware/Power-Profiler-Kit-2), power profiler documentation.
 
+- [nRF Connect for Desktop](https://www.nordicsemi.com/Products/Development-tools/nRF-Connect-for-desktop/Download#infotabs), install the "installer" and from there.
+
 ---
 
 ## Setup multiple probes
@@ -72,7 +74,90 @@ If using several probes connected to the same computer, edit each `Embed.toml` a
 
 ---
 
-## Execution
+## Setup power measurement
+
+- Read the documentation for the PPK II.
+  
+- Preparing the DK:
+  
+  Cut the SB40 bridge (be careful not to break the surrounding electronics).
+
+  | Board | Setting |
+  | ----- | ------- |
+  | Sw6   | DEFAULT |
+  | Sw8   | On*     |
+  | SW9   | VDD     | 
+
+  Sw8 set to `On` when programming the device. Then turn `Off` and back `On` for measuring low power operation. 
+
+- Connect the PKK II: 
+  | PPK II | DK            |
+  | ------ | ------------- |
+  | GND    | P21 -         |
+  | VOUT   | P22 VDD Upper |
+  | VIN    | P22 VDD Lower |
+
+  (Lower is the pin closer to the USB connector.)
+
+- Launch the Power Profiler software.
+
+  - Choose the PPK II Kit
+
+  - Set it to `Source meter` and the output voltage to 3.3v.
+
+  - Set it to `Ampere meter`, for doing the measurements. 
+
+  - Enable power output `On` (button to the right)
+
+  - Adjust sample rate and time depending on measurement scenario.
+
+  You can use max sample rate to capture all peaks. It seems that you need to have the `Enable power output` to `On` even in `Ampere meter` mode, at least with the switch settings above. 
+
+  Notice, you should have the J-Link USB connected at all times. The manual suggests that for re-programming you need to disconnect the PPK II from the DK, I found this NOT to be necessary as long as you stay in `Ampere meter` mode with the `Enable power output` set to `On`. This saved me a lot of time and effort and more importantly, less risk of connecting something wrong on re-compile #23.
+
+---
+
+## Examples
+
+Before we go ahead to optimize the power consumption, let's first have a look at some examples. For more information see the [RTIC book](https://rtic.rs/1/book/en/).
+
+Warmup:
+
+- `examples/ex1`, Simple example to show the 1-1 relation between hardware tasks and interrupts handlers, and the prioritization done by the NVIC (Nested Vector Interrupt Controller).
+
+- `examples/ex2`, This example shows how data can be shared between tasks in the RTIC system and how task-local data can be initialized and exclusively access by the corresponding task.
+
+- `examples/ex3`, This example shows how software tasks can be defined and enqueued (spawned) for execution.
+
+Now for some power measurements:
+
+- `examples/ex4`, Low power, by `wfi` (wait for interrupt)
+
+  Notice, to accurately measure power consumption you need to power cycle (use the power switch) the MCU to get it out from "debug mode".
+
+  Make a measurement to confirm that you observe the expected behavior (about 4uA).
+
+- `examples/ex5`, (Not so much) low power, as depending on the    core being clocked.
+
+  TODO: Won't start after power on reset (likely assumes debugger).
+
+  As the example does not work after power toggling, it is hard to see how low power consumption we might obtain while using SysTick.
+
+  Let's try another approach:
+
+- `examples/ex6`,  This example uses the nRF TIMER0 to implement the `Monotonic` trait.
+
+  You should see a power consumption of some 1.5mA in idle as the deep sleep is not entered.
+
+  After power cycling, the idle power should be reduced to some 400uA.
+
+  Even further reductions might be possible by lowering the clock frequency and/or using the built in RTC timer. However, anything below 1mA is sufficient to showcase low power operation.
+  
+  Make a measurement to confirm that you observe the expected behavior, max current peaking below 10mA and idle power consumption at around 400uA. 
+
+---
+
+## Execution of the send/receive applications
 
 To start the receiver:
 

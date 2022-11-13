@@ -2,8 +2,8 @@
 //
 // cargo embed --examples ex2
 //
-// This example shows how software tasks can 
-// defined and enqueued (spawned)
+// This example shows how software tasks can be
+// defined and enqueued (spawned) for execution.
 
 #![no_std]
 #![no_main]
