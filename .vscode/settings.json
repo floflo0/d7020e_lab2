@@ -3,6 +3,7 @@
     "Monotonics",
     "NVIC",
     "Systick",
+    "TXPOWER",
     "UARTE",
     "VOUT",
     "bitmode",
