@@ -1,6 +1,9 @@
 // ex1.rs
 //
-// cargo embed --examples ex1
+// cargo embed --example ex1
+//
+// Or alternatively using the `probe-rs-debug` vscode extension.
+// See lab1 for more information on debug setup.
 //
 // Simple example to show the 1-1 relation between hardware tasks
 // and interrupts handlers, and the prioritization done by the

@@ -1,14 +1,16 @@
 // ex6.rs
 //
-// cargo embed --examples ex6
+// cargo embed --example ex6
+//
+// Or alternatively using the `probe-rs-debug` vscode extension.
+// See lab1 for more information on debug setup.
 //
 // This example uses the nRF TIMER0 to implement the `Monotonic` trait.
 //
 // You should see a power consumption of some 1.5mA in idle
 // as the deep sleep is not entered.
 //
-// After power cycling, the idle power should be reduced to some
-// 400uA.
+// After power cycling, the idle power should be reduced to some 400uA.
 //
 // Even further reductions might be possible by lowering the clock
 // frequency and/or using the built in RTC timer. However, anything

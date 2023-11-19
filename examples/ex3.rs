@@ -1,6 +1,9 @@
-// ex2.rs
+// ex3.rs
 //
-// cargo embed --examples ex2
+// cargo embed --example ex3
+//
+// Or alternatively using the `probe-rs-debug` vscode extension.
+// See lab1 for more information on debug setup.
 //
 // This example shows how software tasks can be
 // defined and enqueued (spawned) for execution.
@@ -42,6 +45,9 @@ mod app {
         // enqueue the software task t2 with argument 2
         // t2 has a queue capacity set to 2, so it's ok
         t2::spawn(2).unwrap();
+
+        // Should fail if not capacity increased
+        // t2::spawn(3).unwrap(); // Spawn #3
 
         (
             Shared { data: 0 },

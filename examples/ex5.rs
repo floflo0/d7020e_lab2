@@ -1,6 +1,9 @@
 // ex5.rs
 //
-// cargo embed --examples ex5
+// cargo embed --example ex5
+//
+// Or alternatively using the `probe-rs-debug` vscode extension.
+// See lab1 for more information on debug setup.
 //
 // (Not so much) low power, as depending on the core being clocked.
 // TODO: Won't start after power on reset (likely assumes debugger).
@@ -10,7 +13,7 @@
 
 use {
     cortex_m::asm,
-    embedded_hal::digital::v2::{InputPin, OutputPin},
+    embedded_hal::digital::v2::OutputPin,
     hal::gpio::{p0::P0_13, Level, Output, PushPull},
     nrf52840_hal as hal,
     // fugit::*,
@@ -24,7 +27,6 @@ type LED1 = P0_13<Output<PushPull>>;
 
 #[rtic::app(device = nrf52840_hal::pac, dispatchers= [TIMER0, TIMER1])]
 mod app {
-    use hal::Timer;
 
     use super::*;
     const TIMER_HZ: u32 = 4; // 100 Hz / 10 ms granularity
@@ -50,7 +52,7 @@ mod app {
         let port0 = hal::gpio::p0::Parts::new(cx.device.P0);
 
         // LED
-        let mut led1 = port0.p0_13.into_push_pull_output(Level::Low);
+        let led1 = port0.p0_13.into_push_pull_output(Level::Low);
 
         // Initiate periodic process
         foo::spawn_after(1.secs(), mono.now()).unwrap();
@@ -75,9 +77,9 @@ mod app {
     fn foo(cx: foo::Context, instant: fugit::TimerInstantU64<TIMER_HZ>) {
         rprintln!("foo #{:?}", cx.local.cnt);
         if *cx.local.cnt % 2 == 0 {
-            cx.local.led1.set_high();
+            let _ = cx.local.led1.set_high();
         } else {
-            cx.local.led1.set_low();
+            let _ = cx.local.led1.set_low();
         }
 
         *cx.local.cnt += 1;

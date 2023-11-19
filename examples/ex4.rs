@@ -1,6 +1,9 @@
 // ex4.rs
 //
-// cargo embed --examples ex4
+// cargo embed --example ex4
+//
+// Or alternatively using the `probe-rs-debug` vscode extension.
+// See lab1 for more information on debug setup.
 //
 // Low power, by `wfi` (wait for interrupt)
 // Notice, to accurately measure power consumption you need to power cycle (use the power switch)
@@ -11,9 +14,8 @@
 
 use {
     cortex_m::asm,
-    embedded_hal::digital::v2::{InputPin, OutputPin},
-    hal::gpio::{p0::P0_13, Level, Output, PushPull},
-    hal::pac,
+    embedded_hal::digital::v2::OutputPin,
+    hal::gpio::Level,
     nrf52840_hal as hal, panic_halt as _,
     rtt_target::{rprintln, rtt_init_print},
 };
@@ -37,10 +39,10 @@ mod app {
         let mut led1 = port0.p0_13.into_push_pull_output(Level::Low);
 
         // Blinks led 10 times, then goes to sleep forever
-        for i in 0..10 {
-            led1.set_high();
+        for _ in 0..10 {
+            let _ = led1.set_high();
             asm::delay(1000_000);
-            led1.set_low();
+            let _ = led1.set_low();
             asm::delay(1000_000);
         }
 
