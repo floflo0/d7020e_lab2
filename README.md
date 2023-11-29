@@ -61,6 +61,12 @@ Rust RTIC provides an excellent outset for implementing robust and power efficie
 
 ## Setup multiple probes
 
+First check that you have the `lsusb` tool installed. If not you can install it under arch by:
+
+```shell
+yay usbutils
+```
+
 In this repository you find two workspace members:
 
 - `nrf5x-prx`, the receiver.
@@ -150,11 +156,12 @@ Now connect a micro-USB cable between the PPK II (Data Port) and your host. Star
   Sw8 set to `On` when programming the device. Then turn `Off` and back `On` for measuring low power operation.
 
 - Connect the PKK II:
-  | PPK II | DK |
+
+  | PPK II | DK            |
   | ------ | ------------- |
-  | GND | P21 - |
-  | VOUT | P22 VDD Upper |
-  | VIN | P22 VDD Lower |
+  | GND    | P21 -         |
+  | VOUT   | P22 VDD Upper |
+  | VIN    | P22 VDD Lower |
 
   (Lower is the pin closer to the USB connector.)
 
