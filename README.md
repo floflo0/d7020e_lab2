@@ -121,6 +121,21 @@ If using several probes connected to the same computer, edit each `Embed.toml` a
 
 ## Setup power measurement
 
+Install the `nrfconnect` application, and under linux setup the `nrf-udev` rules (to grant access to the PPK II from user space). Under arch linux run:
+
+```shell
+yay nrfconnect
+yay nrf-udev
+```
+
+You likely need to log-out/login (or reboot) to make sure the `udev` rules have taken effect.
+
+Now connect a micro-USB cable between the PPK II (Data Port) and your host. Start the `nrfconnect` application and choose the `Power Profiler`. You should now be able to select the device on the left panel. If you don't see the device, check the error log. Possible errors include:
+
+- your `udev` rules are not correctly setup
+- your USB cable is broken (or charging only), or
+- you have not connected it to the right USB port of the PPK II.
+
 - Read the documentation for the PPK II.
 - Preparing the DK:
 

@@ -14,11 +14,13 @@
     "hfosc",
     "intenset",
     "lsusb",
+    "nrfconnect",
     "prescaler",
     "pullup",
     "rprintln",
     "rssi",
     "rtic",
-    "ssmarshal"
+    "ssmarshal",
+    "udev"
   ]
 }
