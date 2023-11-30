@@ -130,8 +130,8 @@ If using several probes connected to the same computer, edit each `Embed.toml` a
 Install the `nrfconnect` application, and under linux setup the `nrf-udev` rules (to grant access to the PPK II from user space). Under arch linux run:
 
 ```shell
-yay nrfconnect-appimage
-yay nrf-udev
+yay -S nrfconnect-appimage
+yay -S nrf-udev
 ```
 
 You likely need to log-out/login (or reboot) to make sure the `udev` rules have taken effect.
