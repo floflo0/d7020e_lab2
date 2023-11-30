@@ -9,6 +9,7 @@
     "UARTE",
     "VOUT",
     "Watchpoint",
+    "appimage",
     "bitmode",
     "consts",
     "gpio",
