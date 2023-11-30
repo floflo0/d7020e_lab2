@@ -8,6 +8,7 @@
     "TXPOWER",
     "UARTE",
     "VOUT",
+    "Watchpoint",
     "bitmode",
     "consts",
     "gpio",

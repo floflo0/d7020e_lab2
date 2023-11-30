@@ -1,0 +1,37 @@
+# Ex5
+
+In this example you see how we can interface a LED (using the `nrf52840_hal` implementing the `embedded_hal::digital::v2::OutputPin`) trait.
+
+The example also showcase the use of the ARM defined `SysTick` timer to implement an RTIC monotonic (steadily increasing) timer. This timer can then be used to define the temporal behavior of your application. In this case a periodic behavior free of accumulated drift.
+
+## Ex5 A)
+
+Run the application an measure the power.
+
+What is the measured peak power consumption?
+
+[Your answer here]
+
+What is the power consumption in sleep (WFI)?
+
+[Your answer here]
+
+## Ex5 B)
+
+Now repeat the experiment after power cycling (SW9-Off and then SW9-On again).
+
+What is the measured peak power consumption?
+
+[Your answer here]
+
+What is the power consumption in sleep (WFI)?
+
+[Your answer here]
+
+## Ex5 C)
+
+Compare your results in Ex5 B) to Ex4 C) (i.e., after cold start).
+
+Explain in your own words why they significantly differ.
+
+[Your answer here]
