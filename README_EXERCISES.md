@@ -42,6 +42,22 @@ Now for some power measurements:
 
 ---
 
+## Power measurements are hard
+
+As we have seen, even if we put the MCU in sleep mode (EX4 B), we are still having all debug functionality active (thus, the device is to large part still awake.)
+
+When we turn the power off and on again (power-cycling leading to cold boot) the MCU will start without the debug session being active, thus the `wfi` instruction puts the MCU to sleep. The difference is huge (almost 1000 times power save). This reflects how the device would operate in a production setting.
+
+Notice, while the debug functionality is great for development in general it is clear that it is not directly helpful to debugging power-save features, rather the opposite (as debug facilities comes with huge impact to power consumption).
+
+In our labs we have used RTT for tracing (very convenient and easy to setup). However that requires the debugger to be attached and a debug session to be active (thus a no-go for tracing of systems using different types of sleep modes.)
+
+To that end, you may setup a serial peripheral on the target to send tracing information and connect that directly to the host (thus excluding the programmer/debug facilities from the loop). We don't exercise that in this lab though since it would require additional hardware for the serial communication.
+
+For more information regarding power measurement see [nRF52840_DK_User_Guide](https://infocenter.nordicsemi.com/pdf/nRF52840_DK_User_Guide_20201203.pdf). Notice the do not recommend powering the device from USB when performing measurements due to noise/interference from the USB power supply (on the DK). However, for the purpose of the lab(s), we can live with a bit of noise, just good to know that with a bit of extra effort we can potentially get even better (less noisy/more reliable) results.
+
+---
+
 ## Execution of the send/receive applications
 
 To start the receiver:
