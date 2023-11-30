@@ -21,6 +21,7 @@
     "rssi",
     "rtic",
     "ssmarshal",
-    "udev"
+    "udev",
+    "usbutils"
   ]
 }
