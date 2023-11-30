@@ -142,6 +142,8 @@ Now connect a micro-USB cable between the PPK II (Data Port) and your host. Star
 - your USB cable is broken (or charging only), or
 - you have not connected it to the right USB port of the PPK II.
 
+### Board setup
+
 - Read the documentation for the PPK II.
 - Preparing the DK:
 
