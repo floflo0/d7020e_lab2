@@ -26,7 +26,7 @@ Now you should observe a lower power consumption (expected is about 1.5mA). If n
 
 ## Ex4 C)
 
-Finally, you should turn off power (SW9-Off), and turn it on again (SW9-On).
+Finally, you should turn off power (SW8-Off), and turn it on again (SW8-On).
 
 Now you should observer a significantly lower power consumption (about 3uA). If not, go back and check your setup.
 
