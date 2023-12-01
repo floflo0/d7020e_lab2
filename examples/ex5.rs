@@ -6,7 +6,13 @@
 // See lab1 for more information on debug setup.
 //
 // (Not so much) low power, as depending on the core being clocked.
-// TODO: Won't start after power on reset (likely assumes debugger).
+// As WFI will stop the `Core` clock SysTick won't work after power toggling (SW8).
+//
+// When an active debug session is running the debugger configures
+// the MCU not to go into deeper sleep (it will just stop the PC).
+//
+// So in effect the best you can expect is some 2.5 mA or so.
+// (I.e. the `Core` clock running.)
 
 #![no_main]
 #![no_std]
