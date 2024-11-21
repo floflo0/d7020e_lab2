@@ -48,6 +48,7 @@ mod app {
     #[idle()]
     fn idle(_cx: idle::Context) -> ! {
         rprintln!("idle");
+        #[allow(clippy::empty_loop)]
         loop {}
     }
 
