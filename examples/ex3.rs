@@ -68,6 +68,7 @@ mod app {
         // enqueue the software task t2 with argument 3
         t2::spawn(3).unwrap();
 
+        #[allow(clippy::empty_loop)]
         loop {}
     }
 
@@ -77,13 +78,13 @@ mod app {
         cx.shared.data.lock(|data| {
             // you well get a (mutable) reference to data inside lock
             // let's change the data value
-            *data = *data + 1;
+            *data += 1;
             rprintln!("t1, data  = {:?}", data);
         });
 
         // we can exclusively access task-local resources
         let t1_data = cx.local.t1_data;
-        *t1_data = *t1_data + 1;
+        *t1_data += 1;
         rprintln!("t2, t1_data = {:?}", t1_data);
     }
 
@@ -94,13 +95,13 @@ mod app {
         cx.shared.data.lock(|data| {
             // you well get a (mutable) reference to data inside lock
             // let's change the data value
-            *data = *data + 2;
+            *data += 2;
             rprintln!("t2, data = {:?}", data);
         });
 
         // we can exclusively access task-local resources
         let state = cx.local.state;
-        *state = *state + 1;
+        *state += 1;
         rprintln!("t2, state = {:?}", state);
     }
 }
