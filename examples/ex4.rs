@@ -14,7 +14,7 @@
 
 use {
     cortex_m::asm,
-    embedded_hal::digital::v2::OutputPin,
+    embedded_hal::digital::OutputPin,
     hal::gpio::Level,
     nrf52840_hal as hal, panic_halt as _,
     rtt_target::{rprintln, rtt_init_print},
@@ -41,9 +41,9 @@ mod app {
         // Blinks led 10 times, then goes to sleep forever
         for _ in 0..10 {
             let _ = led1.set_high();
-            asm::delay(1000_000);
+            asm::delay(1_000_000);
             let _ = led1.set_low();
-            asm::delay(1000_000);
+            asm::delay(1_000_000);
         }
 
         (Shared {}, Local {}, init::Monotonics())
@@ -52,6 +52,7 @@ mod app {
 
     #[idle()]
     fn idle(_cx: idle::Context) -> ! {
+        #[allow(clippy::empty_loop)]
         loop {
             // Without sleep you should see about 4mA on average
             // asm::wfi() // with sleep you should get down to about 1.5mA
