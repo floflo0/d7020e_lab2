@@ -19,7 +19,7 @@
 
 use {
     cortex_m::asm,
-    embedded_hal::digital::v2::OutputPin,
+    embedded_hal::digital::OutputPin,
     hal::gpio::{p0::P0_13, Level, Output, PushPull},
     nrf52840_hal as hal,
     // fugit::*,

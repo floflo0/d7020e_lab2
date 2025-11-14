@@ -24,10 +24,10 @@ use panic_halt as _;
 mod app {
     use cortex_m::asm;
     use d7020e_lab2::mono::{ExtU32, MonoTimer};
+    use embedded_hal::digital::{OutputPin, StatefulOutputPin};
     use nrf52840_hal::{
         gpio::{p0::Parts, Level, Output, Pin, PushPull},
         pac::TIMER0,
-        prelude::*,
     };
     use rtt_target::{rprintln, rtt_init_print};
 
