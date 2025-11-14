@@ -136,6 +136,14 @@ yay -S nrf-udev
 
 You likely need to log-out/login (or reboot) to make sure the `udev` rules have taken effect.
 
+### Note for Mac/other distro users
+
+You can also source nRF Connect from the official [Nordic Semi website](https://www.nordicsemi.com/Products/Development-tools/nRF-Connect-for-Desktop/Download#infotabs)
+
+You might be prompted by the application to install a newer version of SEGGER J-Link (V.8.18). This is the pragmatic approach, you may follow the link in the warning message ( https://www.segger.com/downloads/jlink/ ), and install J-Link 8.18 (this is what i had to do on my MacOS setup). I expect skipping this update should also mostly work, but there is no reason to believe updating is somehow detrimental.
+
+From here, on MacOS, the tool should just work, on Linux distros, you might also need to set up e.g. udev rules (this is done automatically by the Arch `nrf-udev` package, one might also exist for your distro, otherwise, [here](https://github.com/NordicSemiconductor/nrf-udev) is a good place to start looking).
+
 Now connect a micro-USB cable between the PPK II (Data Port) and your host. Start the `nrfconnect` application and choose the `Power Profiler`. You should now be able to select the device on the left panel. If you don't see the device, check the error log. Possible errors include:
 
 - your `udev` rules are not correctly setup
