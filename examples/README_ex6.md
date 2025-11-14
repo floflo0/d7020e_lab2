@@ -22,7 +22,7 @@ What is the power consumption in sleep (WFI) after power cycling?
 
 ## Ex6 B)
 
-Now check the [nrF52840](https://infocenter.nordicsemi.com/pdf/nRF52840_PS_v1.7.pdf) product specification, Section 5.2 Current consumption.
+Now check the [nrF52840](https://docs-be.nordicsemi.com/bundle/ps_nrf52840/attach/nRF52840_PS_v1.11.pdf?_LANG=enus) product specification, Section 5.2 Current consumption.
 
 Relate in your own words the results from Ex4, Ex5 and Ex6 to the information given in the product specification:
 
