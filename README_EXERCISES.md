@@ -64,21 +64,21 @@ To start the receiver:
 
 ```shell
 cd nrf5x-prx
-cargo embed --release
+cargo run --release
 ```
 
 and to start the transmitter:
 
 ```shell
 cd nrf5x-ptx
-cargo embed --release
+cargo run --release
 ```
 
 Running both applications on different dev-kits should allow you to see data being transmitted in both directions.
 
 ### A) Verify that data is transmitted in both directions.
 
-- A1) Do this exercise with a fellow student, one running the transmitter, one the receiver. If you choose to connect both dev-kits to the same computer, you need to setup the `Embed.toml` as described above in order to avoid conflicts when accessing the probes.
+- A1) Do this exercise with a fellow student, one running the transmitter, one the receiver. If you choose to connect both dev-kits to the same computer, if all your tools are set-up and up-to-date, `cargo run --release` should produce a UI for you to select which of the devkits to program.
 
 - A2) Add code to print the received payload on the receiver side.
 
@@ -164,7 +164,7 @@ Both the transmitter and receiver are implemented using a traditional Arduino st
 
   RTIC provides timed messages with payload. Restructure the transmitter as a software task `transmit` being triggered either by the `radio` task (after processing), or by itself after a set delay (corresponding to the interval between peaks from B1).
 
-  - Hint1: You need to declare which interrupt RTIC should use to dispatch the software task (e.g. add dispatchers = [TIMER1] to the `app` attribute).
+  - Hint1: You need to declare which interrupt RTIC should use to dispatch the software task (e.g. add dispatchers = [TIMER1] to the `app` attribute, you will not need the TIMER1 hardware task anymore).
 
   - Hint2: Assign `transmit` a priority higher than 0 (`idle`) but lower than `radio/timer0` which are assigned priority 3, so 1 or 2 will both do.
 
