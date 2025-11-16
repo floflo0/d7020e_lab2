@@ -12,7 +12,7 @@ Once you have everything setup, run the code, you should see something like:
 
 Now press `START` in the `Power Profiler` app. You can stop measuring after a few seconds.
 
-What is the displayed power consumption (expected is about 4mA)?
+What is the displayed power consumption (expected is about 7-8mA)?
 
 [Your answer here]
 

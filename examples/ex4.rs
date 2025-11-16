@@ -40,9 +40,9 @@ mod app {
 
         // Blinks led 10 times, then goes to sleep forever
         for _ in 0..10 {
-            let _ = led1.set_high();
-            asm::delay(1_000_000);
             let _ = led1.set_low();
+            asm::delay(1_000_000);
+            let _ = led1.set_high();
             asm::delay(1_000_000);
         }
 
@@ -54,9 +54,9 @@ mod app {
     fn idle(_cx: idle::Context) -> ! {
         #[allow(clippy::empty_loop)]
         loop {
-            // Without sleep you should see about 4mA on average
-            // asm::wfi() // with sleep you should get down to about 1.5mA
-            // after power cycling you should get about 3uA in WFI sleep
+            // Without sleep you should see about 7-8mA on average
+            asm::wfi() // with sleep you should get down to about 1.5mA
+                       // after power cycling you should get about 3uA in WFI sleep
         }
     }
 }
