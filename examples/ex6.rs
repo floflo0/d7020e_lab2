@@ -1,6 +1,6 @@
 // ex6.rs
 //
-// cargo embed --example ex6
+// cargo run --example ex6
 //
 // Or alternatively using the `probe-rs-debug` vscode extension.
 // See lab1 for more information on debug setup.

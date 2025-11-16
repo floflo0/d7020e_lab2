@@ -1,6 +1,6 @@
 // ex4.rs
 //
-// cargo embed --example ex4
+// cargo run --example ex4
 //
 // Or alternatively using the `probe-rs-debug` vscode extension.
 // See lab1 for more information on debug setup.

@@ -1,6 +1,6 @@
 // ex5.rs
 //
-// cargo embed --example ex5
+// cargo run --example ex5
 //
 // Or alternatively using the `probe-rs-debug` vscode extension.
 // See lab1 for more information on debug setup.
@@ -35,7 +35,7 @@ type LED1 = P0_13<Output<PushPull>>;
 mod app {
 
     use super::*;
-    const TIMER_HZ: u32 = 4; // 100 Hz / 10 ms granularity
+    const TIMER_HZ: u32 = 4; // 4 Hz / 250 ms granularity
 
     #[monotonic(binds = SysTick, default = true)]
     type MyMono = Systick<TIMER_HZ>;
@@ -90,7 +90,7 @@ mod app {
 
         *cx.local.cnt += 1;
 
-        // Spawn a new message with 100 ms offset to spawned time
+        // Spawn a new message with 1000 ms offset to spawned time
         let next_instant = instant + 1.secs();
         foo::spawn_at(next_instant, next_instant).unwrap();
     }
