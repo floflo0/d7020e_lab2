@@ -29,11 +29,3 @@ What is the power consumption in sleep (WFI)?
 [Your answer here]
 
 Notice, at this point the application is no longer working, as the `Core` clock is stopped we don't get any `SysTick` interrupts, and thus the LED will not blink.
-
-## Ex5 C)
-
-Compare your results in Ex5 B) to Ex4 C) (i.e., after cold start).
-
-Explain in your own words why they significantly differ.
-
-[Your answer here]
