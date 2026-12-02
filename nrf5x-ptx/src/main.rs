@@ -100,6 +100,7 @@ mod app {
         let mut ct_tx: usize = 0;
         let mut ct_rx: usize = 0;
         let mut ct_err: usize = 0;
+        let mut received_ack = false;
         loop {
             let esb_header = EsbHeader::build()
                 .max_payload(MAX_PAYLOAD_SIZE)
@@ -116,22 +117,50 @@ mod app {
 
             // Did we receive any packet ?
             if let Some(response) = cx.local.esb_app.read_packet() {
-                ct_rx += 1;
+                const MESSAGE_SIZE: usize = core::mem::size_of::<u32>() + MSG_LENGTH;
 
-                let (message, _) = ssmarshal::deserialize::<Message>(&response[..]).unwrap();
-                let text = core::str::from_utf8(&message.message)
-                    .unwrap()
-                    .trim_end_matches('\0');
-                let rssi = response.get_header().rssi();
-                rprintln!(
-                    "Response packet {}: {} | tx: {}, rx: {}, err: {}, rssi: {}",
-                    message.packet_number,
-                    text,
-                    ct_tx,
-                    ct_rx,
-                    ct_err,
-                    rssi,
-                );
+                if !received_ack && response.is_empty() {
+                    rprintln!("First ACK received with no payload");
+                } else if response.len() != MESSAGE_SIZE {
+                    ct_err += 1;
+                    rprintln!("Unexpected ACK length after #{}: {}", ct_tx, response.len());
+                } else {
+                    match ssmarshal::deserialize::<Message>(&response[..]) {
+                        Ok((message, _))
+                            if ct_tx > 1 && message.packet_number == (ct_tx - 1) as u32 =>
+                        {
+                            ct_rx += 1;
+                            let text = core::str::from_utf8(&message.message)
+                                .unwrap_or("<invalid UTF-8>")
+                                .trim_end_matches('\0');
+                            let rssi = response.get_header().rssi();
+                            rprintln!(
+                                "Verified reply #{}: {} | tx: {}, rx: {}, err: {}, rssi: {}",
+                                message.packet_number,
+                                text,
+                                ct_tx,
+                                ct_rx,
+                                ct_err,
+                                rssi,
+                            );
+                        }
+                        Ok((message, _)) => {
+                            ct_err += 1;
+                            rprintln!(
+                                "Wrong reply after #{}: got #{}",
+                                ct_tx,
+                                message.packet_number
+                            );
+                        }
+                        Err(_) => {
+                            ct_err += 1;
+                            rprintln!("Could not decode ACK after #{}", ct_tx);
+                        }
+                    }
+                }
+
+                response.release();
+                received_ack = true;
             }
 
             ct_tx += 1;

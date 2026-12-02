@@ -54,9 +54,13 @@ mod app {
             .max_payload_size(MAX_PAYLOAD_SIZE)
             .check()
             .unwrap();
-        let (esb_app, esb_irq, esb_timer) = BUFFER
+        let (mut esb_app, esb_irq, esb_timer) = BUFFER
             .try_split(cx.device.TIMER0, cx.device.RADIO, addresses, config)
             .unwrap();
+
+        // Queue the first empty ACK in the RAM-backed ESB buffer before listening.
+        let empty_ack = EsbHeader::new(0, 0, 0, false).unwrap();
+        esb_app.grant_packet(empty_ack).unwrap().commit(0);
 
         let mut esb_irq = esb_irq.into_prx();
         esb_irq.start_receiving().unwrap();
@@ -74,6 +78,7 @@ mod app {
 
     #[idle(local = [esb_app])]
     fn idle(cx: idle::Context) -> ! {
+        const MESSAGE_SIZE: usize = core::mem::size_of::<u32>() + MSG_LENGTH;
         let esb_header = EsbHeader::build()
             .max_payload(MAX_PAYLOAD_SIZE)
             .pid(0)
@@ -82,25 +87,44 @@ mod app {
             .check()
             .unwrap();
         loop {
-            // Did we receive any packet ?
             if let Some(packet) = cx.local.esb_app.read_packet() {
-                let (message, _) = ssmarshal::deserialize::<Message>(&packet[..]).unwrap();
-                let text = core::str::from_utf8(&message.message)
-                    .unwrap()
-                    .trim_end_matches('\0');
-                rprintln!("Received packet {}: {}", message.packet_number, text);
+                let request_length = packet.len();
+                let needs_ack = !packet.no_ack();
+                let message = if request_length == MESSAGE_SIZE {
+                    ssmarshal::deserialize::<Message>(&packet[..])
+                        .ok()
+                        .map(|(message, _)| message)
+                } else {
+                    None
+                };
                 packet.release();
 
-                // Respond in the next transfer
+                let request = message.as_ref().and_then(|message| {
+                    let text = core::str::from_utf8(&message.message).ok()?;
+                    Some((message.packet_number, text.trim_end_matches('\0')))
+                });
 
-                let mut response = cx.local.esb_app.grant_packet(esb_header).unwrap();
-                let mut response_message = Message {
-                    packet_number: message.packet_number,
-                    message: [0; MSG_LENGTH],
-                };
-                response_message.message.copy_from_slice(MSG.as_bytes());
-                let length = ssmarshal::serialize(&mut response[..], &response_message).unwrap();
-                response.commit(length);
+                if needs_ack {
+                    // ESB has selected the current ACK. A malformed request gets an empty next ACK.
+                    let mut response = cx.local.esb_app.grant_packet(esb_header).unwrap();
+                    let length = if let Some((packet_number, _)) = request {
+                        let mut reply = Message {
+                            packet_number,
+                            message: [0; MSG_LENGTH],
+                        };
+                        reply.message[..MSG.len()].copy_from_slice(MSG.as_bytes());
+                        ssmarshal::serialize(&mut response[..], &reply).unwrap()
+                    } else {
+                        0
+                    };
+                    response.commit(length);
+                }
+
+                if let Some((packet_number, text)) = request {
+                    rprintln!("Received packet {}: {}", packet_number, text);
+                } else {
+                    rprintln!("Ignoring malformed request of {} bytes", request_length);
+                }
             }
         }
     }
