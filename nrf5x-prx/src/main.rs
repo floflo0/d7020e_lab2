@@ -77,6 +77,8 @@ mod app {
         loop {
             // Did we receive any packet ?
             if let Some(packet) = cx.local.esb_app.read_packet() {
+                let message = core::str::from_utf8(&packet[..]).unwrap();
+                rprintln!("Received message: {}", message);
                 packet.release();
 
                 // Respond in the next transfer
