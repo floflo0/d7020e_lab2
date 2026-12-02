@@ -2,52 +2,88 @@
 
 Run the example, and paste a trace/output of execution:
 
-[Paste trace here]
+```
+init
+18:51:21.686: t2, lock_free = 2
+18:51:21.686: t2, state = 1337
+18:51:21.686: t3, lock_free = 5
+18:51:21.686: t3, state = 1338
+18:51:21.686: t1, data  = 1
+18:51:21.686: t2, t1_data = 42
+18:51:21.686: idle, data = 1
+18:51:21.686: t2, lock_free = 7
+18:51:21.686: t2, state = 1339
+```
 
 Explain in your own words:
 
 - What is the difference between shared, shared lock free resources and local resources?
 
-[Your answer here]
+Shared resources may be accessed by multiple tasks, so RTIC requires access
+through a lock that prevents concurrent access. A shared resource marked
+`#[lock_free]` is also shared, but RTIC grants each task exclusive access to
+that resource based on its priority rules, so the task can use it directly
+without a lock. A local resource belongs to one task.
 
 - There are two ways to initialize local resources, explain the difference and purpose:
 
-[Your answer here]
+One way is to create a local resource in `init` and return it in the `Local`
+struct, as with `t1_data = 41`. This is useful when its initial value depends on
+startup setup or other initialized data. The other way is to declare it in the
+task attribute, as with `state: u32 = 1335`. RTIC initializes that task-owned
+resource from the declared value, and it persists between calls to that task.
 
 - Why do we need to lock `shared`?
 
-[Your answer here]
+The `shared` value is non-atomic and can be accessed by both `idle` and `t1`. A
+lock gives the caller exclusive mutable access while it updates or reads the
+value, preventing a data race if an interrupt task preempts `idle`.
 
 - What does the idle task do?
 
-[Your answer here]
+`idle` reads and prints `shared` under a lock, pends TIMER2, and then loops
+forever. The loop is the background work when no interrupt task is ready.
 
 - When is it run?
 
-[Your answer here]
+It starts after `init` has returned and all currently pending interrupt tasks
+that can run have finished. It runs whenever no ready task can preempt it. An
+interrupt can suspend it, after which it resumes when higher-priority work is
+done.
 
 - What other tasks are specified?
 
-[Your answer here]
+There are three other tasks: `t1`, `t2`, and `t3`.
 
 - What interrupts are they bound to?
 
-[Your answer here]
+`t1` is bound to TIMER1, `t2` to TIMER2, and `t3` to TIMER3.
 
 - When are they run?
 
-[Your answer here]
+They run when their corresponding interrupts are pending and enabled.
+In `init`, TIMER1 is pended once, TIMER2 is pended twice, and TIMER3 once. NVIC
+keeps one pending bit per interrupt, so the second TIMER2 pend does not queue
+another invocation. `idle` later pends TIMER2 once more, causing the final `t2`
+invocation.
 
 - Now go back to the trace and explain step by step (for each line) what you see happening.
 
   Confirm with your answers to the above questions that you what you see is as expected.
 
-[Your answer here]
+- `init`: The program starts, prints `init`, and pends TIMER1, TIMER2, and TIMER3. TIMER2 is pended twice, but the duplicate does not create an extra call.
+- `t2`: Task 2 runs first because it has a higher priority than task 1.
+- `t3`: Task 3 runs next. It has the same priority as task 2.
+- `t1`: Task 1 runs after tasks 2 and 3.
+- `idle`: There are no more tasks to run, so the idle task runs. It pends a
+  `TIMER2` interrupt.
+- `t2`: Task 2 runs again because `TIMER2` was pended.
 
 - Lookup in the documentation the order of interrupts (TIMER2 vs TIMER3) what are their vector numbers?
 
-[Your answer here]
+`TIMER2` is number 10 and `TIMER3` is number 26.
 
 - Explain how this affects scheduling.
 
-[Your answer here]
+When tasks have the same priority, the one with the smaller interrupt number
+runs first. This is why task 2 runs before task 3.
