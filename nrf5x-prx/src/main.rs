@@ -22,7 +22,7 @@ struct Message {
     message: [u8; MSG_LENGTH],
 }
 
-#[rtic::app(device = nrf52840_hal::pac)]
+#[rtic::app(device = nrf52840_hal::pac, dispatchers = [TIMER1])]
 mod app {
     use super::*;
 
@@ -76,8 +76,15 @@ mod app {
         )
     }
 
-    #[idle(local = [esb_app])]
-    fn idle(cx: idle::Context) -> ! {
+    #[idle]
+    fn idle(_: idle::Context) -> ! {
+        loop {
+            cortex_m::asm::wfi();
+        }
+    }
+
+    #[task(priority = 2, local = [esb_app])]
+    fn receive(cx: receive::Context) {
         const MESSAGE_SIZE: usize = core::mem::size_of::<u32>() + MSG_LENGTH;
         let esb_header = EsbHeader::build()
             .max_payload(MAX_PAYLOAD_SIZE)
@@ -86,45 +93,40 @@ mod app {
             .no_ack(false)
             .check()
             .unwrap();
-        loop {
-            if let Some(packet) = cx.local.esb_app.read_packet() {
-                let request_length = packet.len();
-                let needs_ack = !packet.no_ack();
-                let message = if request_length == MESSAGE_SIZE {
-                    ssmarshal::deserialize::<Message>(&packet[..])
-                        .ok()
-                        .map(|(message, _)| message)
-                } else {
-                    None
-                };
-                packet.release();
+        while let Some(packet) = cx.local.esb_app.read_packet() {
+            let needs_ack = !packet.no_ack();
+            let message = if packet.len() == MESSAGE_SIZE {
+                ssmarshal::deserialize::<Message>(&packet[..])
+                    .ok()
+                    .map(|(message, _)| message)
+            } else {
+                None
+            };
+            packet.release();
 
-                let request = message.as_ref().and_then(|message| {
-                    let text = core::str::from_utf8(&message.message).ok()?;
-                    Some((message.packet_number, text.trim_end_matches('\0')))
-                });
+            let request = message.as_ref().and_then(|message| {
+                let text = core::str::from_utf8(&message.message).ok()?;
+                Some((message.packet_number, text.trim_end_matches('\0')))
+            });
 
-                if needs_ack {
-                    // ESB has selected the current ACK. A malformed request gets an empty next ACK.
-                    let mut response = cx.local.esb_app.grant_packet(esb_header).unwrap();
-                    let length = if let Some((packet_number, _)) = request {
-                        let mut reply = Message {
-                            packet_number,
-                            message: [0; MSG_LENGTH],
-                        };
-                        reply.message[..MSG.len()].copy_from_slice(MSG.as_bytes());
-                        ssmarshal::serialize(&mut response[..], &reply).unwrap()
-                    } else {
-                        0
+            if needs_ack {
+                // ESB has selected the current ACK. A malformed request gets an empty next ACK.
+                let mut response = cx.local.esb_app.grant_packet(esb_header).unwrap();
+                let length = if let Some((packet_number, _)) = request {
+                    let mut reply = Message {
+                        packet_number,
+                        message: [0; MSG_LENGTH],
                     };
-                    response.commit(length);
-                }
-
-                if let Some((packet_number, text)) = request {
-                    rprintln!("Received packet {}: {}", packet_number, text);
+                    reply.message[..MSG.len()].copy_from_slice(MSG.as_bytes());
+                    ssmarshal::serialize(&mut response[..], &reply).unwrap()
                 } else {
-                    rprintln!("Ignoring malformed request of {} bytes", request_length);
-                }
+                    0
+                };
+                response.commit(length);
+            }
+
+            if let Some((packet_number, text)) = request {
+                rprintln!("Received packet {}: {}", packet_number, text);
             }
         }
     }
@@ -135,7 +137,11 @@ mod app {
             Err(Error::MaximumAttempts) => {}
             Err(e) => panic!("Found error {:?}", e),
             Ok(state) => {
-                rprintln!("{:?}", state)
+                if state == StatePRX::Receiver {
+                    // A pending receive task will drain all queued packets.
+                    let _ = receive::spawn();
+                }
+                rprintln!("{:?}", state);
             }
         }
     }

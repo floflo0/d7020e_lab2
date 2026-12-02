@@ -21,6 +21,7 @@ rtt-target = { version = "0.4.0" }
 nrf52840-hal = { version = "0.16", features = ["rt"] }
 panic-halt = "0.2.0"
 cortex-m-rtic = "1.1.4"
+d7020e_lab2 = { path = ".." }
 ssmarshal = { version = "1.0.0", default-features = false }
 serde = { version = "1.0", default-features = false, features = ["derive"] }
 
@@ -33,6 +34,7 @@ test = false
 [features]
 default = ["esb/52840"]
 fast-ru = ["esb/fast-ru"]
+spin-idle = []
 
 [profile.dev]
 opt-level = "s"
