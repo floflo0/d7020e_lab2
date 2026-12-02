@@ -17,6 +17,13 @@ use {
 
 const MAX_PAYLOAD_SIZE: u8 = 64;
 const MSG: &'static str = "Hello from PTX";
+const MSG_LENGTH: usize = 14;
+
+#[derive(serde::Serialize)]
+struct Message {
+    packet_number: u32,
+    message: [u8; MSG_LENGTH],
+}
 
 static DELAY_FLAG: AtomicBool = AtomicBool::new(false);
 static ATTEMPTS_FLAG: AtomicBool = AtomicBool::new(false);
@@ -126,8 +133,12 @@ mod app {
 
             ct_tx += 1;
             let mut packet = cx.local.esb_app.grant_packet(esb_header).unwrap();
-            let length = MSG.as_bytes().len();
-            let _ = &packet[..length].copy_from_slice(MSG.as_bytes());
+            let message_bytes: [u8; MSG_LENGTH] = MSG.as_bytes().try_into().unwrap();
+            let message = Message {
+                packet_number: ct_tx as u32,
+                message: message_bytes,
+            };
+            let length = ssmarshal::serialize(&mut packet[..], &message).unwrap();
             packet.commit(length);
             cx.local.esb_app.start_tx();
 

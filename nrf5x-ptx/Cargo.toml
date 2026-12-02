@@ -21,6 +21,8 @@ rtt-target = { version = "0.4.0" }
 nrf52840-hal = { version = "0.16", features = ["rt"] }
 panic-halt = "0.2.0"
 cortex-m-rtic = "1.1.4"
+ssmarshal = { version = "1.0.0", default-features = false }
+serde = { version = "1.0", default-features = false, features = ["derive"] }
 
 # Disable documentation to avoid spurious rustdoc warnings
 [[bin]]

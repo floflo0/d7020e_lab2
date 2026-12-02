@@ -14,6 +14,13 @@ use {
 
 const MAX_PAYLOAD_SIZE: u8 = 64;
 const MSG: &'static str = "Hello back from PRX";
+const MSG_LENGTH: usize = 14;
+
+#[derive(serde::Deserialize)]
+struct Message {
+    packet_number: u32,
+    message: [u8; MSG_LENGTH],
+}
 
 #[rtic::app(device = nrf52840_hal::pac)]
 mod app {
@@ -77,8 +84,9 @@ mod app {
         loop {
             // Did we receive any packet ?
             if let Some(packet) = cx.local.esb_app.read_packet() {
-                let message = core::str::from_utf8(&packet[..]).unwrap();
-                rprintln!("Received message: {}", message);
+                let (message, _) = ssmarshal::deserialize::<Message>(&packet[..]).unwrap();
+                let text = core::str::from_utf8(&message.message).unwrap();
+                rprintln!("Received packet {}: {}", message.packet_number, text);
                 packet.release();
 
                 // Respond in the next transfer
