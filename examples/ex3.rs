@@ -47,7 +47,7 @@ mod app {
         t2::spawn(2).unwrap();
 
         // Should fail if not capacity increased
-        // t2::spawn(3).unwrap(); // Spawn #3
+        t2::spawn(3).unwrap(); // Spawn #3
 
         (
             Shared { data: 0 },
@@ -89,7 +89,7 @@ mod app {
     }
 
     // software task t2
-    #[task( priority = 2, shared = [data], local = [ state: u32 = 1335 ], capacity = 2)]
+    #[task(priority = 2, shared = [data], local = [ state: u32 = 1335 ], capacity = 3)]
     fn t2(mut cx: t2::Context, arg: u32) {
         rprintln!("t2, arg = {:?}", arg);
         cx.shared.data.lock(|data| {
