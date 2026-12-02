@@ -17,9 +17,9 @@ use {
 
 const MAX_PAYLOAD_SIZE: u8 = 64;
 const MSG: &'static str = "Hello from PTX";
-const MSG_LENGTH: usize = 14;
+const MSG_LENGTH: usize = 20;
 
-#[derive(serde::Serialize)]
+#[derive(serde::Serialize, serde::Deserialize)]
 struct Message {
     packet_number: u32,
     message: [u8; MSG_LENGTH],
@@ -118,22 +118,26 @@ mod app {
             if let Some(response) = cx.local.esb_app.read_packet() {
                 ct_rx += 1;
 
-                let text = core::str::from_utf8(&response[..]).unwrap();
+                let (message, _) = ssmarshal::deserialize::<Message>(&response[..]).unwrap();
+                let text = core::str::from_utf8(&message.message)
+                    .unwrap()
+                    .trim_end_matches('\0');
                 let rssi = response.get_header().rssi();
                 rprintln!(
-                    "Payload: {} | Sending Hello | tx: {}, rx: {}, err: {}, rssi: {}",
+                    "Response packet {}: {} | tx: {}, rx: {}, err: {}, rssi: {}",
+                    message.packet_number,
                     text,
                     ct_tx,
                     ct_rx,
                     ct_err,
                     rssi,
                 );
-                response.release();
             }
 
             ct_tx += 1;
             let mut packet = cx.local.esb_app.grant_packet(esb_header).unwrap();
-            let message_bytes: [u8; MSG_LENGTH] = MSG.as_bytes().try_into().unwrap();
+            let mut message_bytes = [0; MSG_LENGTH];
+            message_bytes[..MSG.len()].copy_from_slice(MSG.as_bytes());
             let message = Message {
                 packet_number: ct_tx as u32,
                 message: message_bytes,

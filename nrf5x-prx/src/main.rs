@@ -14,9 +14,9 @@ use {
 
 const MAX_PAYLOAD_SIZE: u8 = 64;
 const MSG: &'static str = "Hello back from PRX";
-const MSG_LENGTH: usize = 14;
+const MSG_LENGTH: usize = 20;
 
-#[derive(serde::Deserialize)]
+#[derive(serde::Deserialize, serde::Serialize)]
 struct Message {
     packet_number: u32,
     message: [u8; MSG_LENGTH],
@@ -85,15 +85,21 @@ mod app {
             // Did we receive any packet ?
             if let Some(packet) = cx.local.esb_app.read_packet() {
                 let (message, _) = ssmarshal::deserialize::<Message>(&packet[..]).unwrap();
-                let text = core::str::from_utf8(&message.message).unwrap();
+                let text = core::str::from_utf8(&message.message)
+                    .unwrap()
+                    .trim_end_matches('\0');
                 rprintln!("Received packet {}: {}", message.packet_number, text);
                 packet.release();
 
                 // Respond in the next transfer
 
                 let mut response = cx.local.esb_app.grant_packet(esb_header).unwrap();
-                let length = MSG.as_bytes().len();
-                let _ = &response[..length].copy_from_slice(MSG.as_bytes());
+                let mut response_message = Message {
+                    packet_number: message.packet_number,
+                    message: [0; MSG_LENGTH],
+                };
+                response_message.message.copy_from_slice(MSG.as_bytes());
+                let length = ssmarshal::serialize(&mut response[..], &response_message).unwrap();
                 response.commit(length);
             }
         }
