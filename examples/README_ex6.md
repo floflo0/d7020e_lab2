@@ -12,13 +12,19 @@ What is the measured peak power consumption?
 
 [Your answer here]
 
+The measured peak power consumption is 6.1 mA.
+
 What is the power consumption in sleep (WFI)?
 
 [Your answer here]
 
+The measured power consumption in sleep is 2.64 mA.
+
 What is the power consumption in sleep (WFI) after power cycling?
 
 [Your answer here]
+
+After power cycling, the values are the same.
 
 ## Ex6 B)
 
@@ -31,3 +37,11 @@ Relate in your own words the results from Ex4, Ex5 and Ex6 to the information gi
 - `5.2.1.9 TIMER running` (the contribution from a peripheral timer), etc.
 
 [Your findings here]
+
+When the system is ON, with full 256 kB RAM retention, and it wake on any event
+it consume 2.35 uA which is the expected value in the exercice 4.
+
+When the CPU in running, it consume between 2.8 mA and 6.3 mA which and the
+value of exercice 5 are in that range.
+
+When the timer is running, it consume between 418 uA and 823 uA.
