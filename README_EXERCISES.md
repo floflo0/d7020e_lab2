@@ -246,17 +246,25 @@ Both the transmitter and receiver are implemented using a traditional Arduino st
 
   [Your answer here]
 
+  12.34 mA
+
   What is the measured peak power consumption (if any).
 
   [Your answer here]
+
+  The no peak measured.
 
   hat is the interval between power peaks (if any).
 
   [Your answer here]
 
+  The no peak measured.
+
   What power reduction (ratio, after/before (refer to B2)) did you obtain.
 
   [Your answer here]
+
+  0.68
 
   Commit your code changes and push everything to your git repo.
 

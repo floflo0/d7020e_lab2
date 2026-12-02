@@ -7,8 +7,9 @@ use {
         consts::*, irq::StatePRX, Addresses, BBBuffer, ConfigBuilder, ConstBBBuffer, Error, EsbApp,
         EsbBuffer, EsbHeader, EsbIrq, IrqTimer,
     },
-    hal::pac::TIMER0,
+    hal::pac::{TIMER0, TIMER2},
     nrf52840_hal as hal, panic_halt as _,
+    d7020e_lab2::mono::{ExtU32, MonoTimer},
     rtt_target::{rprintln, rtt_init_print},
 };
 
@@ -22,9 +23,14 @@ struct Message {
     message: [u8; MSG_LENGTH],
 }
 
-#[rtic::app(device = nrf52840_hal::pac)]
+#[rtic::app(device = nrf52840_hal::pac, dispatchers = [TIMER1])]
 mod app {
-    use super::*;
+    use cortex_m::asm;
+
+use super::*;
+
+    #[monotonic(binds = TIMER2, default = true)]
+    type MyMono = MonoTimer<TIMER2>;
 
     #[shared]
     struct Shared {}
@@ -34,6 +40,7 @@ mod app {
         esb_app: EsbApp<U1024, U1024>,
         esb_irq: EsbIrq<U1024, U1024, TIMER0, StatePRX>,
         esb_timer: IrqTimer<TIMER0>,
+        esb_header: EsbHeader,
     }
 
     #[init]
@@ -42,6 +49,8 @@ mod app {
 
         rtt_init_print!();
         rprintln!("init");
+
+        let mono = MonoTimer::new(cx.device.TIMER2);
 
         static BUFFER: EsbBuffer<U1024, U1024> = EsbBuffer {
             app_to_radio_buf: BBBuffer(ConstBBBuffer::new()),
@@ -61,19 +70,6 @@ mod app {
         let mut esb_irq = esb_irq.into_prx();
         esb_irq.start_receiving().unwrap();
 
-        (
-            Shared {},
-            Local {
-                esb_app,
-                esb_irq,
-                esb_timer,
-            },
-            init::Monotonics(),
-        )
-    }
-
-    #[idle(local = [esb_app])]
-    fn idle(cx: idle::Context) -> ! {
         let esb_header = EsbHeader::build()
             .max_payload(MAX_PAYLOAD_SIZE)
             .pid(0)
@@ -81,21 +77,23 @@ mod app {
             .no_ack(false)
             .check()
             .unwrap();
+
+        (
+            Shared {},
+            Local {
+                esb_app,
+                esb_irq,
+                esb_timer,
+                esb_header,
+            },
+            init::Monotonics(mono),
+        )
+    }
+
+    #[idle()]
+    fn idle(_cx: idle::Context) -> ! {
         loop {
-            // Did we receive any packet ?
-            if let Some(packet) = cx.local.esb_app.read_packet() {
-                let (message, _) = ssmarshal::deserialize::<Message>(&packet[..]).unwrap();
-                let text = core::str::from_utf8(&message.message).unwrap();
-                rprintln!("Received packet {}: {}", message.packet_number, text);
-                packet.release();
-
-                // Respond in the next transfer
-
-                let mut response = cx.local.esb_app.grant_packet(esb_header).unwrap();
-                let length = MSG.as_bytes().len();
-                let _ = &response[..length].copy_from_slice(MSG.as_bytes());
-                response.commit(length);
-            }
+            asm::wfi();
         }
     }
 
@@ -105,7 +103,8 @@ mod app {
             Err(Error::MaximumAttempts) => {}
             Err(e) => panic!("Found error {:?}", e),
             Ok(state) => {
-                rprintln!("{:?}", state)
+                rprintln!("{:?}", state);
+                receive::spawn().ok();
             }
         }
     }
@@ -113,5 +112,22 @@ mod app {
     #[task(binds = TIMER0, local = [esb_timer], priority = 3)]
     fn timer0(cx: timer0::Context) {
         cx.local.esb_timer.timer_interrupt();
+    }
+
+    #[task(local = [esb_app, esb_header], priority = 1)]
+    fn receive(cx: receive::Context) {
+        if let Some(packet) = cx.local.esb_app.read_packet() {
+            let (message, _) = ssmarshal::deserialize::<Message>(&packet[..]).unwrap();
+            let text = core::str::from_utf8(&message.message).unwrap();
+            rprintln!("Received packet {}: {}", message.packet_number, text);
+            packet.release();
+
+            // Respond in the next transfer
+
+            let mut response = cx.local.esb_app.grant_packet(*cx.local.esb_header).unwrap();
+            let length = MSG.len();
+            let _ = &response[..length].copy_from_slice(MSG.as_bytes());
+            response.commit(length);
+        }
     }
 }

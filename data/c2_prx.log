@@ -1,0 +1,10 @@
+init
+20:24:43.332: TransmittingAck
+20:24:43.332: Received packet 429: Hello from PTX
+20:24:43.332: Receiver
+20:24:44.306: TransmittingAck
+20:24:44.306: Received packet 430: Hello from PTX
+20:24:44.306: Receiver
+20:24:45.283: TransmittingAck
+20:24:45.283: Received packet 431: Hello from PTX
+20:24:45.283: Receiver

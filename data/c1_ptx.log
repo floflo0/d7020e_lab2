@@ -1,0 +1,27 @@
+init
+19:58:47.074: transmit
+19:58:47.074: TransmitterTx
+19:58:47.074: TransmitterWaitAck
+19:58:47.074: IdleTx
+19:58:48.076: transmit
+19:58:48.076: Payload: Hello back from PRX | Sending Hello | tx: 1, rx: 1, err: 0, rssi: 26
+19:58:48.076: TransmitterTx
+19:58:48.076: TransmitterWaitAck
+19:58:48.076: IdleTx
+19:58:49.097: transmit
+19:58:49.097: Payload:  | Sending Hello | tx: 2, rx: 2, err: 0, rssi: 26
+19:58:49.097: TransmitterTx
+19:58:49.097: TransmitterWaitAck
+19:58:49.097: IdleTx
+19:58:50.102: transmit
+19:58:50.102: Payload:  | Sending Hello | tx: 3, rx: 3, err: 0, rssi: 26
+19:58:50.102: TransmitterTx
+19:58:50.102: TransmitterWaitAck
+19:58:50.102: IdleTx
+19:58:51.106: transmit
+19:58:51.106: Payload:  | Sending Hello | tx: 4, rx: 4, err: 0, rssi: 26
+19:58:51.106: TransmitterTx
+19:58:51.106: TransmitterWaitAck
+19:58:51.106: IdleTx
+19:58:52.122: transmit
+19:58:52.122: Payload:  | Sending Hello | tx: 5, rx: 5, err: 0, rssi: 26
