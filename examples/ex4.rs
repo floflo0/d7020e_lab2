@@ -55,8 +55,7 @@ mod app {
         #[allow(clippy::empty_loop)]
         loop {
             // Without sleep you should see about 7-8mA on average
-            asm::wfi() // with sleep you should get down to about 1.5mA
-                       // after power cycling you should get about 3uA in WFI sleep
+            asm::wfi() // with sleep you should get down to about 1.5mA after power cycling you should get about 3uA in WFI sleep
         }
     }
 }
