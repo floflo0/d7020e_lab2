@@ -58,6 +58,8 @@ mod app {
         };
         let addresses = Addresses::default();
         let config = ConfigBuilder::default()
+            // A 24-byte ACK takes about 134 µs on air, including framing.
+            .wait_for_ack_timeout(200)
             .maximum_transmit_attempts(0)
             .max_payload_size(MAX_PAYLOAD_SIZE)
             .check()
