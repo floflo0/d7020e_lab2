@@ -96,11 +96,15 @@ Running both applications on different dev-kits should allow you to see data bei
 
   Verify that 1) the number is parsed correctly, and that 2) the transmitter receives this number.
 
+  It breaks everything, I give up for now.
+
   Optional: Use structured data, and the [ssmarshal](https://crates.io/crates/ssmarshal) crate.
 
 - A5) Look at the transmitter again. Figure out a way to decode the package number, and verify that the response had the correct package number. If already using `ssmarshal` this becomes trivial.
 
   Verify that it works, that you don't have any packet loss.
+
+  Can't do it without the previous question :(
 
 - A6) Optional: if package numbers mismatch (or an error occurs), implement a resend mechanism in the transmitter.
 
@@ -126,13 +130,19 @@ First read the documentation for the Power Profiler Kit 2 (PPK2) and how to setu
 
   [Your answer here]
 
+    9.10 mA
+
   What is the measured peak power consumption.
 
   [Your answer here]
 
+  19.79 mA
+
   What is the interval between power peaks.
 
   [Your answer here]
+
+  The interval is 1 secondes.
 
 - B2) Now repeat the procedure for the receiver. Name corresponding files `b2_prx.png` and `b2_prx.log`, place them in the `data` folder and add these to your repo.
 
@@ -140,13 +150,19 @@ First read the documentation for the Power Profiler Kit 2 (PPK2) and how to setu
 
   [Your answer here]
 
+  17.95 mA
+
   What is the measured peak power consumption (if any).
 
   [Your answer here]
 
+  There no power peak.
+
   What is the interval between power peaks (if any).
 
   [Your answer here]
+
+  There a 1 seconds interval between consumption drops.
 
 ---
 
@@ -198,17 +214,25 @@ Both the transmitter and receiver are implemented using a traditional Arduino st
 
   [Your answer here]
 
+  2.82 mA
+
   What is the measured peak power consumption (if any).
 
   [Your answer here]
+
+  14.32 mA
 
   hat is the interval between power peaks (if any).
 
   [Your answer here]
 
+  The interval is 1 seconds.
+
   What power reduction (ratio, after/before (refer to B1)) did you obtain.
 
   [Your answer here]
+
+  The ratio is 0.31.
 
   Commit your code changes and push everything to your git repo.
 

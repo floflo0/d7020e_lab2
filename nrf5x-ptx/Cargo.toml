@@ -8,6 +8,7 @@ authors = [
 ]
 
 [dependencies]
+d7020e_lab2 = { path = ".." }
 cortex-m = { version = "0.7.7", features = [
     "inline-asm",
     "critical-section-single-core",
@@ -23,6 +24,7 @@ panic-halt = "0.2.0"
 cortex-m-rtic = "1.1.4"
 ssmarshal = { version = "1.0.0", default-features = false }
 serde = { version = "1.0", default-features = false, features = ["derive"] }
+systick-monotonic = "1.0.1"
 
 # Disable documentation to avoid spurious rustdoc warnings
 [[bin]]

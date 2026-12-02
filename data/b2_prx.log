@@ -1,0 +1,22 @@
+init
+19:07:36.318: TransmittingAck
+19:07:36.318: Received packet 1: Hello from PTX
+19:07:36.318: Receiver
+19:07:36.861: TransmittingRepeatedAck
+19:07:36.861: Receiver
+19:07:37.828: TransmittingAck
+19:07:37.828: Received packet 2: Hello from PTX
+19:07:37.828: Receiver
+19:07:38.799: TransmittingAck
+19:07:38.799: Received packet 3: Hello from PTX
+19:07:38.799: Receiver
+19:07:39.768: TransmittingAck
+19:07:39.768: Received packet 4: Hello from PTX
+19:07:39.768: Receiver
+19:07:40.844: TransmittingAck
+19:07:40.844: Received packet 5: Hello from PTX
+19:07:40.844: Receiver
+19:07:41.808: TransmittingAck
+19:07:41.808: Received packet 6: Hello from PTX
+19:07:41.808: Receiver
+19:07:42.774: TransmittingAck

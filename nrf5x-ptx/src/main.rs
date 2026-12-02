@@ -4,19 +4,20 @@
 use {
     core::{
         default::Default,
-        sync::atomic::{AtomicBool, Ordering},
+        sync::atomic::{AtomicBool},
     },
     esb::{
         consts::*, irq::StatePTX, Addresses, BBBuffer, ConfigBuilder, ConstBBBuffer, Error, EsbApp,
         EsbBuffer, EsbHeader, EsbIrq, IrqTimer,
     },
-    hal::pac::{TIMER0, TIMER1},
+    hal::pac::{TIMER0, TIMER2},
     nrf52840_hal as hal, panic_halt as _,
+    d7020e_lab2::mono::{ExtU32, MonoTimer},
     rtt_target::{rprintln, rtt_init_print},
 };
 
 const MAX_PAYLOAD_SIZE: u8 = 64;
-const MSG: &'static str = "Hello from PTX";
+const MSG: &str = "Hello from PTX";
 const MSG_LENGTH: usize = 14;
 
 #[derive(serde::Serialize)]
@@ -25,12 +26,12 @@ struct Message {
     message: [u8; MSG_LENGTH],
 }
 
-static DELAY_FLAG: AtomicBool = AtomicBool::new(false);
-static ATTEMPTS_FLAG: AtomicBool = AtomicBool::new(false);
-
-#[rtic::app(device = nrf52840_hal::pac)]
+#[rtic::app(device = nrf52840_hal::pac, dispatchers = [TIMER1])]
 mod app {
     use super::*;
+
+    #[monotonic(binds = TIMER2, default = true)]
+    type MyMono = MonoTimer<TIMER2>;
 
     #[shared]
     struct Shared {}
@@ -40,8 +41,6 @@ mod app {
         esb_app: EsbApp<U1024, U1024>,
         esb_irq: EsbIrq<U1024, U1024, TIMER0, StatePTX>,
         esb_timer: IrqTimer<TIMER0>,
-
-        delay: TIMER1,
     }
 
     #[init]
@@ -50,6 +49,8 @@ mod app {
 
         rtt_init_print!();
         rprintln!("init");
+
+        let mono = MonoTimer::new(cx.device.TIMER2);
 
         static BUFFER: EsbBuffer<U1024, U1024> = EsbBuffer {
             app_to_radio_buf: BBBuffer(ConstBBBuffer::new()),
@@ -66,20 +67,7 @@ mod app {
             .try_split(cx.device.TIMER0, cx.device.RADIO, addresses, config)
             .unwrap();
 
-        // setup timer for delay
-        let timer = cx.device.TIMER1;
-        timer.bitmode.write(|w| w.bitmode()._32bit());
-
-        // 16 Mhz / 2**9 = 31250 Hz
-        timer.prescaler.write(|w| unsafe { w.prescaler().bits(9) });
-        timer.shorts.modify(|_, w| w.compare0_clear().enabled());
-        timer.cc[0].write(|w| unsafe { w.bits(31250u32) });
-        timer.events_compare[0].reset();
-        timer.intenset.write(|w| w.compare0().set());
-
-        // Clears and starts the counter
-        timer.tasks_clear.write(|w| unsafe { w.bits(1) });
-        timer.tasks_start.write(|w| unsafe { w.bits(1) });
+        transmit::spawn().ok();
 
         (
             Shared {},
@@ -87,81 +75,25 @@ mod app {
                 esb_app,
                 esb_irq: esb_irq.into_ptx(),
                 esb_timer,
-                //   serial,
-                delay: timer,
             },
-            init::Monotonics(),
+            init::Monotonics(mono),
         )
     }
 
-    #[idle(local = [esb_app])]
-    fn idle(cx: idle::Context) -> ! {
-        let mut pid = 0;
-        let mut ct_tx: usize = 0;
-        let mut ct_rx: usize = 0;
-        let mut ct_err: usize = 0;
+    #[idle()]
+    fn idle(_cx: idle::Context) -> ! {
         loop {
-            let esb_header = EsbHeader::build()
-                .max_payload(MAX_PAYLOAD_SIZE)
-                .pid(pid)
-                .pipe(0)
-                .no_ack(false)
-                .check()
-                .unwrap();
-            if pid == 3 {
-                pid = 0;
-            } else {
-                pid += 1;
-            }
-
-            // Did we receive any packet ?
-            if let Some(response) = cx.local.esb_app.read_packet() {
-                ct_rx += 1;
-
-                let text = core::str::from_utf8(&response[..]).unwrap();
-                let rssi = response.get_header().rssi();
-                rprintln!(
-                    "Payload: {} | Sending Hello | tx: {}, rx: {}, err: {}, rssi: {}",
-                    text,
-                    ct_tx,
-                    ct_rx,
-                    ct_err,
-                    rssi,
-                );
-                response.release();
-            }
-
-            ct_tx += 1;
-            let mut packet = cx.local.esb_app.grant_packet(esb_header).unwrap();
-            let message_bytes: [u8; MSG_LENGTH] = MSG.as_bytes().try_into().unwrap();
-            let message = Message {
-                packet_number: ct_tx as u32,
-                message: message_bytes,
-            };
-            let length = ssmarshal::serialize(&mut packet[..], &message).unwrap();
-            packet.commit(length);
-            cx.local.esb_app.start_tx();
-
-            while !DELAY_FLAG.load(Ordering::Acquire) {
-                if ATTEMPTS_FLAG.load(Ordering::Acquire) {
-                    rprintln!("--- Ack not received {}", ct_err);
-                    ATTEMPTS_FLAG.store(false, Ordering::Release);
-                    ct_err += 1;
-                }
-            }
-            DELAY_FLAG.store(false, Ordering::Release);
+            cortex_m::asm::wfi();
         }
     }
 
     #[task(binds = RADIO, local = [esb_irq], priority = 3)]
     fn radio(cx: radio::Context) {
         match cx.local.esb_irq.radio_interrupt() {
-            Err(Error::MaximumAttempts) => {
-                ATTEMPTS_FLAG.store(true, Ordering::Release);
-            }
+            Err(Error::MaximumAttempts) => {}
             Err(e) => panic!("Found error {:?}", e),
             Ok(state) => {
-                rprintln!("{:?}", state)
+                rprintln!("{:?}", state);
             }
         }
     }
@@ -171,9 +103,50 @@ mod app {
         cx.local.esb_timer.timer_interrupt();
     }
 
-    #[task(binds = TIMER1, local = [delay], priority = 1)]
-    fn timer1(cx: timer1::Context) {
-        cx.local.delay.events_compare[0].reset();
-        DELAY_FLAG.store(true, Ordering::Release);
+    #[task(shared = [], local = [pid: u8 = 0, ct_tx: usize = 0, ct_rx: usize = 0, ct_err: usize = 0, esb_app], priority = 1)]
+    fn transmit(cx: transmit::Context) {
+        rprintln!("transmit");
+        let esb_header = EsbHeader::build()
+            .max_payload(MAX_PAYLOAD_SIZE)
+            .pid(*cx.local.pid)
+            .pipe(0)
+            .no_ack(false)
+            .check()
+            .unwrap();
+        if *cx.local.pid == 3 {
+            *cx.local.pid = 0;
+        } else {
+            *cx.local.pid += 1;
+        }
+
+        // Did we receive any packet ?
+        if let Some(response) = cx.local.esb_app.read_packet() {
+            *cx.local.ct_rx += 1;
+
+            let text = core::str::from_utf8(&response[..]).unwrap();
+            let rssi = response.get_header().rssi();
+            rprintln!(
+                "Payload: {} | Sending Hello | tx: {}, rx: {}, err: {}, rssi: {}",
+                text,
+                *cx.local.ct_tx,
+                *cx.local.ct_rx,
+                *cx.local.ct_err,
+                rssi,
+            );
+            response.release();
+        }
+
+        *cx.local.ct_tx += 1;
+        let mut packet = cx.local.esb_app.grant_packet(esb_header).unwrap();
+        let message_bytes: [u8; MSG_LENGTH] = MSG.as_bytes().try_into().unwrap();
+        let message = Message {
+            packet_number: *cx.local.ct_tx as u32,
+            message: message_bytes,
+        };
+        let length = ssmarshal::serialize(&mut packet[..], &message).unwrap();
+        packet.commit(length);
+        cx.local.esb_app.start_tx();
+
+        transmit::spawn_after(1.secs()).ok();
     }
 }
