@@ -12,13 +12,13 @@ What is the measured peak power consumption?
 
 [Your answer here]
 
-The measured peak consumption is 7.07 mA.
+The measured peak consumption is 3.53 mA.
 
 What is the power consumption in sleep (WFI)?
 
 [Your answer here]
 
-The measured consumption in sleep is 3.69 mA.
+The measured consumption in sleep is 1.47 mA.
 
 ## Ex5 B)
 
@@ -28,12 +28,12 @@ What is the measured peak power consumption?
 
 [Your answer here]
 
-The measured peak consumption is 5.80 mA.
+The measured peak consumption is 12.80 uA.
 
 What is the power consumption in sleep (WFI)?
 
 [Your answer here]
 
-The measured consumption in sleep is 5.80 mA.
+The measured consumption in sleep is 2.41 uA.
 
 Notice, at this point the application is no longer working, as the `Core` clock is stopped we don't get any `SysTick` interrupts, and thus the LED will not blink.

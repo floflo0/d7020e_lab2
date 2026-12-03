@@ -96,15 +96,11 @@ Running both applications on different dev-kits should allow you to see data bei
 
   Verify that 1) the number is parsed correctly, and that 2) the transmitter receives this number.
 
-  It breaks everything, I give up for now.
-
   Optional: Use structured data, and the [ssmarshal](https://crates.io/crates/ssmarshal) crate.
 
 - A5) Look at the transmitter again. Figure out a way to decode the package number, and verify that the response had the correct package number. If already using `ssmarshal` this becomes trivial.
 
   Verify that it works, that you don't have any packet loss.
-
-  Can't do it without the previous question :(
 
 - A6) Optional: if package numbers mismatch (or an error occurs), implement a resend mechanism in the transmitter.
 
@@ -292,4 +288,8 @@ Look into the nRF52840 documentation for additional power saving features. See i
 
 Reflect in your own words on how you in this lab gained insights into the learning objectives stated in `README.md`.
 
-[Your learning outcomes]
+This lab taught me about the task scheduling in RTIC whether it be hardware
+task triggered with interrupts or software task spawned by the program. Then I
+learn how to make power consumption measurements to optimize program
+consumption. This can acheive by avoiding busy loops and rely on interrupts
+instead. Finaly, we learn to use the board radio to send data between device.

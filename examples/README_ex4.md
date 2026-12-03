@@ -16,7 +16,7 @@ What is the displayed power consumption (expected is about 7-8mA)?
 
 [Your answer here]
 
-The displayed power consumption is 6.15 mA in average.
+The displayed power consumption is 7.45 mA in average.
 
 ## Ex4 B)
 
@@ -26,7 +26,7 @@ Now you should observe a lower power consumption (expected is about 1.5mA). If n
 
 [Your answer here]
 
-The displayed power consumption is 2.32 mA in average.
+The displayed power consumption is 1.45 mA in average.
 
 ## Ex4 C)
 
@@ -36,5 +36,4 @@ Now you should observer a significantly lower power consumption (about 3uA). If 
 
 [Your answer here]
 
-It does nothing, the board don't even restart. The only way to restart it is to
-switch the power output of the PKK off and on.
+The displayed power consumption is 2.46 uA in average.

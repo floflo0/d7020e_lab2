@@ -12,19 +12,19 @@ What is the measured peak power consumption?
 
 [Your answer here]
 
-The measured peak power consumption is 6.1 mA.
+The measured peak power consumption is 2.35 mA.
 
 What is the power consumption in sleep (WFI)?
 
 [Your answer here]
 
-The measured power consumption in sleep is 2.64 mA.
+The measured power consumption in sleep is 1.47 mA.
 
 What is the power consumption in sleep (WFI) after power cycling?
 
 [Your answer here]
 
-After power cycling, the values are the same.
+After power cycling, the power consumption in sleep is 442 uA.
 
 ## Ex6 B)
 

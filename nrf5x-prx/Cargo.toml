@@ -17,13 +17,14 @@ cortex-m = { version = "0.7.7", features = [
 # esb = "0.1.0" # we use an updated version
 esb = { git = "https://vesuvio-git.neteq.ltu.se/pln/esb/", branch = "master" }
 
-rtt-target = { version = "0.4.0" }
+rtt-target = { version = "0.6.2" }
 
 nrf52840-hal = { version = "0.16", features = ["rt"] }
 panic-halt = "0.2.0"
 cortex-m-rtic = "1.1.4"
 ssmarshal = { version = "1.0.0", default-features = false }
 serde = { version = "1.0", default-features = false, features = ["derive"] }
+panic-rtt-target = "0.2.0"
 
 # Disable documentation to avoid spurious rustdoc warnings
 [[bin]]

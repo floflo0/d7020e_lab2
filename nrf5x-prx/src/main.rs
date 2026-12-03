@@ -8,19 +8,42 @@ use {
         EsbBuffer, EsbHeader, EsbIrq, IrqTimer,
     },
     hal::pac::{TIMER0, TIMER2},
-    nrf52840_hal as hal, panic_halt as _,
-    d7020e_lab2::mono::{ExtU32, MonoTimer},
+    nrf52840_hal as hal,
+    // panic_halt as _,
+    panic_rtt_target as _,
+    d7020e_lab2::mono::MonoTimer,
     rtt_target::{rprintln, rtt_init_print},
 };
 
 const MAX_PAYLOAD_SIZE: u8 = 64;
-const MSG: &'static str = "Hello back from PRX";
-const MSG_LENGTH: usize = 14;
+const MSG: &str = "Hello back from PRX";
+const MAX_MSG_LENGTH: usize = 32;
 
-#[derive(serde::Deserialize)]
+#[derive(serde::Serialize, serde::Deserialize)]
 struct Message {
     packet_number: u32,
-    message: [u8; MSG_LENGTH],
+    message_length: u32,
+    message: [u8; MAX_MSG_LENGTH],
+}
+
+impl Message {
+    fn new(packet_number: u32, message: &str) -> Self {
+        let message_bytes = message.as_bytes();
+        assert!(
+            message_bytes.len() <= MAX_MSG_LENGTH,
+            "message is too long: maximum is {} bytes",
+            MAX_MSG_LENGTH
+        );
+
+        let mut message_buffer = [0; MAX_MSG_LENGTH];
+        message_buffer[..message_bytes.len()].copy_from_slice(message_bytes);
+
+        Self {
+            packet_number,
+            message_length: message_bytes.len() as u32,
+            message: message_buffer,
+        }
+    }
 }
 
 #[rtic::app(device = nrf52840_hal::pac, dispatchers = [TIMER1])]
@@ -118,15 +141,14 @@ use super::*;
     fn receive(cx: receive::Context) {
         if let Some(packet) = cx.local.esb_app.read_packet() {
             let (message, _) = ssmarshal::deserialize::<Message>(&packet[..]).unwrap();
-            let text = core::str::from_utf8(&message.message).unwrap();
+            let text = core::str::from_utf8(&message.message[..message.message_length as usize]).unwrap();
             rprintln!("Received packet {}: {}", message.packet_number, text);
             packet.release();
 
             // Respond in the next transfer
-
+            let response_message = Message::new(message.packet_number, MSG);
             let mut response = cx.local.esb_app.grant_packet(*cx.local.esb_header).unwrap();
-            let length = MSG.len();
-            let _ = &response[..length].copy_from_slice(MSG.as_bytes());
+            let length = ssmarshal::serialize(&mut response[..], &response_message).unwrap();
             response.commit(length);
         }
     }
