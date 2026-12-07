@@ -17,7 +17,8 @@ Explain in your own words:
 
 [Your answer here]
 
-The init task
+The init task sets two interrupts (`TIMER1` and `TIMER2`) to be triggred when it
+finished.
 
 - When is it run?
 
@@ -47,7 +48,7 @@ There two other task defined, the task 1 `t1` and the task 2 `t2`.
 
 [Your answer here]
 
-The task 1 is bound to the `TIMER1` interrupt and the task 2 to the `TASK2`
+The task 1 is bound to the `TIMER1` interrupt and the task 2 to the `TIMER2`
 interrupt.
 
 - When are they run?

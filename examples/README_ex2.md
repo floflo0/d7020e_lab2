@@ -71,13 +71,18 @@ invocation.
 
   Confirm with your answers to the above questions that you what you see is as expected.
 
-- `init`: The program starts, prints `init`, and pends TIMER1, TIMER2, and TIMER3. TIMER2 is pended twice, but the duplicate does not create an extra call.
-- `t2`: Task 2 runs first because it has a higher priority than task 1.
-- `t3`: Task 3 runs next. It has the same priority as task 2.
-- `t1`: Task 1 runs after tasks 2 and 3.
-- `idle`: There are no more tasks to run, so the idle task runs. It pends a
-  `TIMER2` interrupt.
-- `t2`: Task 2 runs again because `TIMER2` was pended.
+```
+init                               # The init task is ran.
+18:51:21.686: t2, lock_free = 2    # The task 2 increment the shared lock_free by 2.
+18:51:21.686: t2, state = 1337     # The task 2 increment its local state by 2.
+18:51:21.686: t3, lock_free = 5    # The task 3 increment the shared lock_free by 3.
+18:51:21.686: t3, state = 1338     # The task 3 increment its local state by 3.
+18:51:21.686: t1, data  = 1        # The task 1 increment the shared lock by 1
+18:51:21.686: t2, t1_data = 42     # The task 1 increment its local t1_data by 1
+18:51:21.686: idle, data = 1       # The idle task starts.
+18:51:21.686: t2, lock_free = 7    # The task 2 increment the shared lock_free by 2.
+18:51:21.686: t2, state = 1339     # The task 2 increment its local state by 2.
+```
 
 - Lookup in the documentation the order of interrupts (TIMER2 vs TIMER3) what are their vector numbers?
 
